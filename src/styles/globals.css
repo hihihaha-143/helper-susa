@@ -1,0 +1,272 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 38 36% 95%;
+    --foreground: 310 22% 10%;
+    --card: 40 44% 98%;
+    --card-foreground: 310 22% 10%;
+    --popover: 40 44% 98%;
+    --popover-foreground: 310 22% 10%;
+    --primary: 312 31% 18%;
+    --primary-foreground: 38 36% 96%;
+    --secondary: 33 24% 90%;
+    --secondary-foreground: 310 22% 14%;
+    --muted: 33 22% 91%;
+    --muted-foreground: 312 7% 37%;
+    --accent: 33 32% 88%;
+    --accent-foreground: 312 31% 18%;
+    --destructive: 0 64% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 315 13% 84%;
+    --input: 315 13% 80%;
+    --ring: 312 31% 30%;
+    --fig: 312 31% 18%;
+    --fig-soft: 312 25% 34%;
+    --fig-foreground: 38 36% 96%;
+    --shadow-color: 312 31% 18%;
+    --radius: 16px;
+    --page-glow: 320 40% 86%;
+  }
+
+  .dark {
+    --background: 310 18% 8%;
+    --foreground: 36 30% 94%;
+    --card: 310 15% 11%;
+    --card-foreground: 36 30% 94%;
+    --popover: 310 15% 12%;
+    --popover-foreground: 36 30% 94%;
+    --primary: 318 26% 80%;
+    --primary-foreground: 312 31% 14%;
+    --secondary: 310 12% 17%;
+    --secondary-foreground: 36 25% 92%;
+    --muted: 310 11% 16%;
+    --muted-foreground: 312 9% 67%;
+    --accent: 312 14% 21%;
+    --accent-foreground: 36 30% 94%;
+    --destructive: 0 62% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 312 10% 22%;
+    --input: 312 10% 27%;
+    --ring: 318 35% 74%;
+    --fig: 318 26% 80%;
+    --fig-soft: 318 20% 66%;
+    --fig-foreground: 312 31% 14%;
+    --shadow-color: 300 60% 2%;
+    --page-glow: 314 30% 24%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    @apply min-h-dvh bg-background font-sans text-foreground antialiased;
+    font-feature-settings:
+      "cv02" 1,
+      "cv03" 1,
+      "cv04" 1,
+      "cv11" 1;
+  }
+
+  ::selection {
+    background: hsl(var(--fig) / 0.18);
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    -webkit-touch-callout: none;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  .hero-canvas {
+    background:
+      radial-gradient(
+        ellipse 70% 55% at 78% 20%,
+        hsl(var(--page-glow) / 0.42),
+        transparent 70%
+      ),
+      radial-gradient(
+        ellipse 55% 45% at 4% 90%,
+        hsl(var(--fig) / 0.055),
+        transparent 70%
+      );
+  }
+
+  .hero-canvas::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(hsl(var(--foreground) / 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--foreground) / 0.04) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(
+      ellipse 75% 75% at 50% 30%,
+      black,
+      transparent 78%
+    );
+  }
+
+  .hero-art-grid {
+    pointer-events: none;
+    background-image:
+      linear-gradient(hsl(var(--foreground) / 0.055) 1px, transparent 1px),
+      linear-gradient(
+        90deg,
+        hsl(var(--foreground) / 0.055) 1px,
+        transparent 1px
+      );
+    background-size: 36px 36px;
+    mask-image: radial-gradient(
+      ellipse 70% 65% at 50% 50%,
+      black,
+      transparent 88%
+    );
+  }
+
+  .preview-surface-light {
+    background-color: #ede4da;
+    background-image: radial-gradient(
+      rgba(59, 31, 58, 0.14) 1px,
+      transparent 1px
+    );
+    background-size: 18px 18px;
+  }
+
+  .preview-surface-dark {
+    background-color: #171017;
+    background-image: radial-gradient(
+      rgba(255, 255, 255, 0.09) 1px,
+      transparent 1px
+    );
+    background-size: 18px 18px;
+  }
+
+  .preview-surface-grid {
+    background-color: #e9e0d6;
+    background-image:
+      linear-gradient(45deg, rgba(59, 31, 58, 0.075) 25%, transparent 25%),
+      linear-gradient(-45deg, rgba(59, 31, 58, 0.075) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgba(59, 31, 58, 0.075) 75%),
+      linear-gradient(-45deg, transparent 75%, rgba(59, 31, 58, 0.075) 75%);
+    background-size: 24px 24px;
+    background-position:
+      0 0,
+      0 12px,
+      12px -12px,
+      -12px 0;
+  }
+
+  .footer-wordmark {
+    height: clamp(4rem, 16vw, 12rem);
+    background-color: currentColor;
+    opacity: 0.045;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 170'%3E%3Ctext x='0' y='140' font-family='Inter, Arial, sans-serif' font-size='176' font-weight='600' letter-spacing='-12'%3Esusa~%3C/text%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 170'%3E%3Ctext x='0' y='140' font-family='Inter, Arial, sans-serif' font-size='176' font-weight='600' letter-spacing='-12'%3Esusa~%3C/text%3E%3C/svg%3E");
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: left bottom;
+    mask-position: left bottom;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+  }
+
+  .container-page {
+    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10;
+  }
+
+  .eyebrow {
+    @apply font-mono text-[11px] font-medium uppercase tracking-widest text-muted-foreground;
+  }
+
+  .surface-card {
+    @apply rounded-2xl border border-border/80 bg-card shadow-card;
+  }
+
+  .prose-susa {
+    @apply text-[15px] leading-7 text-muted-foreground sm:text-base;
+  }
+
+  .prose-susa strong {
+    @apply font-semibold text-foreground;
+  }
+
+  .link-underline {
+    @apply underline decoration-border decoration-1 underline-offset-4 transition-colors hover:decoration-foreground/60;
+  }
+
+  .grain {
+    position: relative;
+  }
+
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    border-radius: inherit;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mask-fade-b {
+    mask-image: linear-gradient(to bottom, black 65%, transparent 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
