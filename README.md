@@ -114,6 +114,18 @@ public/
 
 Радиус карточек — `16px`. Шрифт — Inter Variable (локально, без внешнего CDN).
 
+## shadcn/ui
+
+Проект уже существовал, поэтому вместо `shadcn init` (он нужен для нового проекта) примитивы установлены официальным CLI из registry:
+
+```bash
+pnpm dlx shadcn@4.24.1 add button input textarea label slider switch dialog sonner --overwrite
+```
+
+Для корректного разрешения alias `@/*` добавлены `baseUrl` и `paths` в корневой `tsconfig.json`. Конфигурация находится в `components.json` (Vite, Tailwind CSS v3, style `new-york`, base `radix`). Поэтому новые компоненты можно ставить той же командой `pnpm dlx shadcn@latest add …`.
+
+Исходники лежат в `src/components/ui/`. Поверх registry-компонентов сохранены проектные адаптации: брендовые CSS-переменные, размеры и типографика, `thumbLabel`/`thumbValueText` для доступных слайдеров, `closeLabel` для диалога и тосты, использующие собственный `ThemeProvider` вместо `next-themes`.
+
 ## lucide-animated
 
 `lucide-animated` публикует все иконки одним barrel-файлом ~1,4 МБ. Чтобы не отправлять в бандл неиспользуемые анимации, в `vite.config.ts` есть небольшой build-time фильтр, который оставляет только иконки из `ANIMATED_ICONS`. При добавлении новой анимированной иконки добавьте её имя в этот список.
@@ -132,4 +144,3 @@ public/
 ## Лицензия
 
 [MIT](LICENSE) © 2026 susa~
-
