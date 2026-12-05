@@ -93,9 +93,11 @@ Netlify в России часто недоступен на уровне про
 - `usePageMeta` строит canonical/OG URL из фактического `window.location`, поэтому адреса остаются корректными.
 
 1. Запушьте `main`.
-2. Если workflow не включил Pages сам: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Дождитесь зелёного **Deploy to GitHub Pages** в Actions.
-4. Сайт будет на `https://hihihaha-143.github.io/helper-susa/`.
+2. Если workflow упал на шаге **Configure Pages**: GitHub не разрешил включить Pages автоматически. Один раз откройте **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. В Actions откройте **Deploy to GitHub Pages** и нажмите **Re-run all jobs**.
+4. Дождитесь зелёного деплоя. Сайт будет на `https://hihihaha-143.github.io/helper-susa/`.
+
+Это бесплатно: GitHub Pages не требует оплаты, домена или сервера.
 
 ### Netlify (резерв)
 
