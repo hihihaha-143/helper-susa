@@ -1,3 +1,5 @@
+import { hexToRgb } from "@/lib/color";
+
 export interface ShadowLayer {
   id: string;
   x: number;
@@ -202,38 +204,6 @@ export function createDefaultLayers(): ShadowLayer[] {
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
-}
-
-export function normalizeHex(input: string): string | null {
-  const clean = input.trim().replace(/^#/, "");
-
-  if (/^[0-9a-f]{3}$/i.test(clean)) {
-    return `#${clean
-      .split("")
-      .map((char) => char + char)
-      .join("")
-      .toUpperCase()}`;
-  }
-
-  if (/^[0-9a-f]{6}$/i.test(clean)) {
-    return `#${clean.toUpperCase()}`;
-  }
-
-  return null;
-}
-
-export function hexToRgb(hex: string) {
-  const normalized = normalizeHex(hex);
-  if (!normalized) {
-    return null;
-  }
-
-  const value = normalized.slice(1);
-  return {
-    r: Number.parseInt(value.slice(0, 2), 16),
-    g: Number.parseInt(value.slice(2, 4), 16),
-    b: Number.parseInt(value.slice(4, 6), 16),
-  };
 }
 
 export function formatAlpha(opacity: number): string {

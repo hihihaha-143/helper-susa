@@ -10,11 +10,11 @@ import {
   MAX_LAYERS,
   PRESETS,
   layerToCss,
-  normalizeHex,
   type ShadowLayer,
   type ShadowLayerDraft,
   type ShadowPreset,
 } from "@/tools/shadow/shadow-data";
+import { normalizeHex } from "@/lib/color";
 import { cn } from "@/lib/utils";
 
 interface ShadowControlsProps {

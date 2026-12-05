@@ -4,7 +4,7 @@ export type LocalizedText = Record<Locale, string>;
 
 export type CategoryIcon = "effects" | "color" | "type" | "code";
 
-export type ToolId = "shadow";
+export type ToolId = "shadow" | "contrast";
 export type CategoryId = "effects" | "color" | "type" | "code";
 
 export interface Category {
@@ -72,10 +72,7 @@ export const categories: Category[] = [
       },
       { ru: "wcag доступность", en: "wcag accessibility" },
     ],
-    upcoming: [
-      { ru: "Проверка контраста", en: "Contrast checker" },
-      { ru: "Генератор палитры", en: "Palette generator" },
-    ],
+    upcoming: [{ ru: "Генератор палитры", en: "Palette generator" }],
   },
   {
     id: "type",
@@ -140,6 +137,29 @@ export const tools: Tool[] = [
     ],
     path: "/tools/shadow",
     componentPath: "src/tools/shadow/ShadowGenerator.tsx",
+    status: "available",
+  },
+  {
+    id: "contrast",
+    categoryId: "color",
+    name: { ru: "Проверка контраста", en: "Contrast checker" },
+    description: {
+      ru: "Проверяет контраст текста и фона по WCAG 2.2 и предлагает ближайшие читаемые оттенки, если пары не хватает.",
+      en: "Checks text and background contrast against WCAG 2.2 and suggests the nearest readable shades when the pair falls short.",
+    },
+    tags: ["WCAG 2.2", "AA / AAA", "color", "a11y"],
+    keywords: [
+      {
+        ru: "контраст цвет текста фон wcag aa aaa доступность проверка",
+        en: "contrast text color background wcag aa aaa accessibility checker",
+      },
+      {
+        ru: "коэффициент контраста читаемость оттенки",
+        en: "contrast ratio readability shades",
+      },
+    ],
+    path: "/tools/contrast",
+    componentPath: "src/tools/contrast/ContrastChecker.tsx",
     status: "available",
   },
 ];
