@@ -1,0 +1,135 @@
+# susa~
+
+Личная мастерская инструментов для фронтенд-разработчиков. Не каталог ссылок — собственные интерактивные генераторы, собранные с вниманием к деталям, клавиатуре и доступности.
+
+Первый инструмент — **генератор многослойных теней**: живое превью, пресеты, экспорт в CSS / Tailwind / CSS-переменные и сохранение состояния в ссылке.
+
+**Стек:** React 18 · TypeScript (strict) · Vite · React Router v6 · Tailwind CSS · shadcn/ui · Radix UI · Framer Motion · i18next · lucide-animated.
+
+## Быстрый старт
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Приложение откроется на `http://localhost:5173`.
+
+### Скрипты
+
+| Команда             | Что делает                                 |
+| ------------------- | ------------------------------------------ |
+| `pnpm dev`          | Запускает Vite в режиме разработки         |
+| `pnpm build`        | Проверяет типы и собирает production-бандл |
+| `pnpm preview`      | Локальный предпросмотр собранного сайта    |
+| `pnpm lint`         | ESLint                                     |
+| `pnpm typecheck`    | Только проверка TypeScript                 |
+| `pnpm format`       | Prettier                                   |
+| `pnpm format:check` | Проверка форматирования без изменений      |
+
+## Что внутри
+
+- **Главная** — hero, крупный поиск с debounce, группировкой результатов и горячими клавишами `⌘K` / `Ctrl K` / `/`; сетка категорий строго в порядке конфига.
+- **Генератор теней** (`/tools/shadow`) — до шести слоёв, смещения X/Y, blur, spread, HEX-цвет, прозрачность, inset, шесть пресетов и три формата экспорта.
+- **Share-link** — состояние теней кодируется в query-параметре `?s=…`, поэтому ссылкой можно поделиться без аккаунта и бэкенда.
+- **Тёмная и светлая темы** — выбор сохраняется в `localStorage`, до первого кадра применяется inline-скриптом из `index.html`.
+- **RU / EN** — i18next, переключение языка сохраняется.
+- **Доступность** — skip-link, семантические ориентиры, combobox-паттерн поиска, слайдеры с клавиатурой, видимый focus, `prefers-reduced-motion`.
+- **`/about`, `/suggest`, `/404`** — служебные страницы.
+
+## Конфигурация инструментов
+
+Все данные лежат локально в [`src/config/tools.config.ts`](src/config/tools.config.ts). Категории выводятся в порядке объявления — сортировки «популярное» или «недавнее» нет.
+
+```ts
+export const categories: Category[] = [
+  {
+    id: "effects",
+    index: 1,
+    title: { ru: "Эффекты и глубина", en: "Effects & depth" },
+    // ...
+  },
+];
+
+export const tools: Tool[] = [
+  {
+    id: "shadow",
+    categoryId: "effects",
+    path: "/tools/shadow",
+    componentPath: "src/tools/shadow/ShadowGenerator.tsx",
+    // ...
+  },
+];
+```
+
+## Деплой на Netlify
+
+В репозитории уже есть:
+
+- `netlify.toml` — команда сборки, папка `dist`, SPA-редирект и security-заголовки;
+- `public/_redirects` — fallback `/* /index.html 200`;
+- форма `suggest` — Netlify Forms, скрытая статическая декларация добавлена в `index.html`.
+
+**Вариант 1. Git-деплой**
+
+1. Запушьте репозиторий на GitHub.
+2. В Netlify: **Add new site → Import an existing project**.
+3. Выберите репозиторий. Build command: `pnpm build`, publish directory: `dist`.
+4. После первого деплоя включите формы в **Site configuration → Forms**.
+
+**Вариант 2. Netlify CLI**
+
+```bash
+pnpm build
+npx netlify deploy --prod --dir=dist
+```
+
+SPA-роутинг работает благодаря `_redirects` и `netlify.toml`.
+
+В локальной разработке отправка формы имитируется, чтобы можно было пройти весь сценарий без бэкенда. Реальная доставка в Netlify Forms включается в production-сборке после включения формы в панели Netlify.
+
+## Структура проекта
+
+```text
+src/
+  components/         # layout, поиск, карточки, общие компоненты
+    ui/               # shadcn/ui-примитивы
+  config/             # tools.config.ts — единственный источник данных
+  hooks/              # debounce, page meta
+  i18n/               # RU/EN ресурсы и инициализация
+  pages/              # главная, категория, о проекте, suggest, 404
+  tools/shadow/       # генератор теней и его логика
+  lib/                # утилиты
+  styles/             # Tailwind-слои и дизайн-токены
+public/
+  _redirects
+  favicon.svg
+  robots.txt
+  sitemap.xml
+```
+
+## Дизайн-токены
+
+Основной акцент — глубокий инжирный `#3B1F3A` (`--fig`). Светлая и тёмная палитры описаны CSS-переменными в `src/styles/globals.css`; Tailwind подключён к ним через `hsl(var(--…))`.
+
+Радиус карточек — `16px`. Шрифт — Inter Variable (локально, без внешнего CDN).
+
+## lucide-animated
+
+`lucide-animated` публикует все иконки одним barrel-файлом ~1,4 МБ. Чтобы не отправлять в бандл неиспользуемые анимации, в `vite.config.ts` есть небольшой build-time фильтр, который оставляет только иконки из `ANIMATED_ICONS`. При добавлении новой анимированной иконки добавьте её имя в этот список.
+
+## Проверки
+
+Проект проверен в production-сборке:
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm build` — без ошибок.
+- Lighthouse (mobile, Chrome, production preview): **Performance 100 / Accessibility 100 / Best Practices 100 / SEO 100** на главной странице и на `/tools/shadow`.
+- `axe-core` (WCAG 2.2 AA, light/dark): 0 нарушений на главной, инструменте, категории, `/about`, `/suggest` и 404.
+- E2E-сценарии в браузере: поиск с клавиатуры, смена темы и языка с сохранением, добавление/удаление слоёв, пресеты, слайдеры, HEX-валидация, copy/share, восстановление состояния из ссылки, мобильное меню, валидация и отправка формы.
+
+В `netlify.toml` и `sitemap.xml` используется домен-пример `https://susa-tools.netlify.app`. Если вы подключите другой домен, замените его в `index.html` (canonical/OG), `public/sitemap.xml`, `public/robots.txt` и в `usePageMeta`.
+
+## Лицензия
+
+[MIT](LICENSE) © 2026 susa~
+
