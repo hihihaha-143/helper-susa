@@ -17,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { cn } from "@/lib/utils";
 
-type FormStatus = "idle" | "sending" | "success" | "error";
+type FormStatus = "idle" | "sending" | "success" | "github" | "error";
 type FieldName = "email" | "title" | "details";
 type FormErrors = Partial<Record<FieldName, string>>;
 
@@ -39,6 +39,8 @@ const initialValues: FormValues = {
   botField: "",
 };
 
+const ISSUES_URL = "https://github.com/hihihaha-143/helper-susa/issues/new";
+
 const kinds = [
   { value: "tool", labelKey: "suggest.kindTool", icon: Sparkles },
   { value: "improvement", labelKey: "suggest.kindImprovement", icon: Wrench },
@@ -50,8 +52,10 @@ export function SuggestPage() {
   const [values, setValues] = React.useState<FormValues>(initialValues);
   const [errors, setErrors] = React.useState<FormErrors>({});
   const [status, setStatus] = React.useState<FormStatus>("idle");
+  const [issueUrl, setIssueUrl] = React.useState("");
   const successRef = React.useRef<HTMLDivElement>(null);
   const checkRef = React.useRef<CheckIconHandle>(null);
+  const isGithubPages = window.location.hostname.endsWith(".github.io");
 
   usePageMeta({
     title: `susa~ — ${t("suggest.metaTitle")}`,
@@ -59,7 +63,7 @@ export function SuggestPage() {
   });
 
   React.useEffect(() => {
-    if (status === "success") {
+    if (status === "success" || status === "github") {
       successRef.current?.focus();
       checkRef.current?.startAnimation();
     }
@@ -116,6 +120,34 @@ export function SuggestPage() {
       return;
     }
 
+    if (isGithubPages) {
+      const issue = new URL(ISSUES_URL);
+      issue.searchParams.set(
+        "title",
+        `[${values.kind}] ${values.title.trim()}`,
+      );
+      issue.searchParams.set(
+        "body",
+        [
+          values.details.trim(),
+          "",
+          values.name.trim()
+            ? `${t("suggest.name")}: ${values.name.trim()}`
+            : "",
+          values.email.trim()
+            ? `${t("suggest.email")}: ${values.email.trim()}`
+            : "",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      );
+      const href = issue.toString();
+      setIssueUrl(href);
+      window.open(href, "_blank", "noopener,noreferrer");
+      setStatus("github");
+      return;
+    }
+
     setStatus("sending");
 
     try {
@@ -156,6 +188,7 @@ export function SuggestPage() {
   const resetForm = () => {
     setValues(initialValues);
     setErrors({});
+    setIssueUrl("");
     setStatus("idle");
     window.requestAnimationFrame(() => {
       document.getElementById("idea-title")?.focus();
@@ -178,7 +211,7 @@ export function SuggestPage() {
 
         <div className="mt-12 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
           <div className="rounded-2xl border border-border/85 bg-card p-6 shadow-card sm:p-8">
-            {status === "success" ? (
+            {status === "success" || status === "github" ? (
               <div
                 ref={successRef}
                 tabIndex={-1}
@@ -194,16 +227,27 @@ export function SuggestPage() {
                   />
                 </span>
                 <h2 className="mt-6 text-2xl font-medium tracking-tight">
-                  {t("suggest.successTitle")}
+                  {status === "github"
+                    ? t("suggest.githubSuccessTitle")
+                    : t("suggest.successTitle")}
                 </h2>
                 <p className="mt-3 max-w-[40ch] text-[14px] leading-6 text-muted-foreground">
-                  {t("suggest.successText")}
+                  {status === "github"
+                    ? t("suggest.githubSuccessText")
+                    : t("suggest.successText")}
                 </p>
+                {status === "github" && issueUrl ? (
+                  <Button asChild variant="outline" className="mt-7">
+                    <a href={issueUrl} target="_blank" rel="noreferrer">
+                      {t("suggest.githubOpen")}
+                    </a>
+                  </Button>
+                ) : null}
                 <Button
                   type="button"
                   variant="outline"
                   onClick={resetForm}
-                  className="mt-7"
+                  className={status === "github" ? "mt-3" : "mt-7"}
                 >
                   {t("suggest.again")}
                 </Button>
@@ -218,7 +262,7 @@ export function SuggestPage() {
                     </h2>
                   </div>
                   <span className="hidden rounded-full border border-border/80 px-2.5 py-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground sm:inline-block">
-                    netlify forms
+                    {isGithubPages ? "github issues" : "netlify forms"}
                   </span>
                 </div>
 
@@ -447,7 +491,9 @@ export function SuggestPage() {
 
                   <div className="flex flex-col gap-4 border-t border-border/60 pt-6 sm:flex-row sm:items-center sm:justify-between">
                     <p className="max-w-[34ch] text-[11px] leading-5 text-muted-foreground">
-                      {t("suggest.privacy")}
+                      {isGithubPages
+                        ? t("suggest.githubPrivacy")
+                        : t("suggest.privacy")}
                     </p>
                     <Button
                       type="submit"

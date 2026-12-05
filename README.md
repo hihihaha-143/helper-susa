@@ -2,6 +2,8 @@
 
 Личная мастерская инструментов для фронтенд-разработчиков. Не каталог ссылок — собственные интерактивные генераторы, собранные с вниманием к деталям, клавиатуре и доступности.
 
+**Сайт:** [hihihaha-143.github.io/helper-susa](https://hihihaha-143.github.io/helper-susa/)
+
 Сейчас в коллекции пятнадцать инструментов: **генератор многослойных теней**, **генератор градиентов**, **генератор CSS-треугольников**, **проверка контраста** по WCAG 2.2, **помощник палитры**, **генератор оттенков 50–900**, **мобильная палитра**, **типографическая шкала**, **генератор CSS Grid**, **редактор анимаций** с cubic-bezier, **библиотека иконок Lucide**, **генератор CSS-переменных**, **инспектор клавиатуры**, **генератор фейковых данных** и **справочник HTML-символов**.
 
 **Стек:** React 18 · TypeScript (strict) · Vite · React Router v6 · Tailwind CSS · shadcn/ui · Radix UI · Framer Motion · i18next · lucide-animated.
@@ -76,32 +78,28 @@ export const tools: Tool[] = [
 ];
 ```
 
-## Деплой на Netlify
+## Деплой
 
-В репозитории уже есть:
+**Основной бесплатный вариант: GitHub Pages** — `https://hihihaha-143.github.io/helper-susa/`.
 
-- `netlify.toml` — команда сборки, папка `dist`, SPA-редирект и security-заголовки;
-- `public/_redirects` — fallback `/* /index.html 200`;
-- форма `suggest` — Netlify Forms, скрытая статическая декларация добавлена в `index.html`.
+Netlify в России часто недоступен на уровне провайдеров, поэтому он оставлен только как резервный вариант для других регионов. GitHub Pages не требует оплаты и отдельного сервера.
 
-### Готовность
+### Как устроен GitHub Pages
 
-- Node.js зафиксирован на **22** в `.nvmrc` и `netlify.toml`.
-- Сборка статическая: `pnpm build` → `dist/`, без API и переменных окружения.
-- `dist/`, `node_modules/` и локальные `screenshots/` не попадают в git.
-- SPA-редирект, security-заголовки, `robots.txt` и `sitemap.xml` лежат в репозитории.
-- `suggest` использует Netlify Forms; после первого деплоя проверьте заявки в панели Netlify и настройте уведомления.
+- `.github/workflows/deploy-pages.yml` собирает сайт с `VITE_BASE_PATH=/helper-susa/`, загружает `dist` и деплоит через GitHub Pages.
+- Vite добавляет базовый путь к ассетам, а React Router получает `basename` из `import.meta.env.BASE_URL`.
+- Воркфлоу копирует `dist/index.html` в `dist/404.html`, поэтому прямые ссылки и обновление страницы не ломаются.
+- `index.html`, `public/sitemap.xml` и `public/robots.txt` указывают на GitHub Pages.
+- `usePageMeta` строит canonical/OG URL из фактического `window.location`, поэтому адреса остаются корректными.
 
-Перед публичным запуском замените домен-пример `https://susa-tools.netlify.app` в `index.html`, `public/sitemap.xml`, `public/robots.txt` и `usePageMeta`, если сайт будет на другом домене.
+1. Запушьте `main`.
+2. Если workflow не включил Pages сам: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Дождитесь зелёного **Deploy to GitHub Pages** в Actions.
+4. Сайт будет на `https://hihihaha-143.github.io/helper-susa/`.
 
-**Вариант 1. Git-деплой**
+### Netlify (резерв)
 
-1. Запушьте репозиторий на GitHub.
-2. В Netlify: **Add new site → Import an existing project**.
-3. Выберите репозиторий. Build command: `pnpm build`, publish directory: `dist`.
-4. После деплоя проверьте форму `suggest` в **Site configuration → Forms** и настройте уведомления о заявках.
-
-**Вариант 2. Netlify CLI**
+В репозитории остаются `netlify.toml` и `public/_redirects` с SPA-fallback, security-заголовками и кэшем ассетов. Build command: `pnpm build`, publish: `dist`; переменные окружения не нужны.
 
 ```bash
 npx netlify-cli login
@@ -110,13 +108,16 @@ pnpm build
 npx netlify-cli deploy --prod --dir=dist
 ```
 
-SPA-роутинг работает благодаря `_redirects` и `netlify.toml`.
+На Netlify форма `suggest` уходит в Netlify Forms. На GitHub Pages отдельного бэкенда нет, поэтому та же форма открывает подготовленный issue в GitHub — без оплаты и сторонних сервисов. В локальной разработке отправка имитируется.
 
-В локальной разработке отправка формы имитируется, чтобы можно было пройти весь сценарий без бэкенда. На Netlify форма `suggest` принимается через Netlify Forms после деплоя — отдельный бэкенд не нужен. Локальный `pnpm preview` не заменяет проверку формы на живом сайте.
+При переезде на собственный домен замените `https://hihihaha-143.github.io/helper-susa` в `index.html`, `public/sitemap.xml` и `public/robots.txt`; canonical страниц обновится сам.
 
 ## Структура проекта
 
 ```text
+.github/
+  workflows/
+    deploy-pages.yml  # сборка и деплой на GitHub Pages
 src/
   components/         # layout, поиск, карточки, общие компоненты
     ui/               # shadcn/ui-примитивы
@@ -180,7 +181,7 @@ pnpm dlx shadcn@4.24.1 add button input textarea label slider switch dialog sonn
 - `axe-core` (WCAG 2.2 AA, light/dark): 0 нарушений на главной, страницах инструментов, `/about`, `/suggest` и 404.
 - E2E-сценарии в браузере: поиск с клавиатуры, смена темы и языка с сохранением, добавление/удаление слоёв, пресеты, слайдеры без потери позиции скролла, HEX-валидация, copy/share, восстановление состояния из ссылки, подбор контрастных оттенков, шкала 50–900, мобильная палитра в двух темах, типографическая шкала, редактирование токенов, CSS Grid с кастомным шаблоном, кривая cubic-bezier, вся библиотека Lucide, градиенты и их цветовые точки, CSS-треугольники, инспектор клавиатуры, генерация тестовых записей и seed, HTML-символы и сущности, экспорт CSS/SCSS/JSS/Tailwind/JSON/CSV, мобильное меню, валидация и отправка формы.
 
-В `netlify.toml` и `sitemap.xml` используется домен-пример `https://susa-tools.netlify.app`. Если вы подключите другой домен, замените его в `index.html` (canonical/OG), `public/sitemap.xml`, `public/robots.txt` и в `usePageMeta`.
+Canonical и OG URL страниц строятся из фактического адреса в `usePageMeta`; статический домен для GitHub Pages задан в `index.html`, `public/sitemap.xml` и `public/robots.txt`.
 
 ## Лицензия
 

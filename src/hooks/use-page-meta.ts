@@ -30,19 +30,14 @@ export function usePageMeta({ title, description, noIndex }: PageMeta) {
       .querySelector<HTMLMetaElement>('meta[name="twitter:title"]')
       ?.setAttribute("content", title);
 
+    const pageUrl = `${window.location.origin}${window.location.pathname}`;
     const canonical = document.querySelector<HTMLLinkElement>(
       'link[rel="canonical"]',
     );
-    canonical?.setAttribute(
-      "href",
-      `https://susa-tools.netlify.app${window.location.pathname}`,
-    );
+    canonical?.setAttribute("href", pageUrl);
     document
       .querySelector<HTMLMetaElement>('meta[property="og:url"]')
-      ?.setAttribute(
-        "content",
-        `https://susa-tools.netlify.app${window.location.pathname}`,
-      );
+      ?.setAttribute("content", pageUrl);
 
     if (noIndex) {
       let robots = document.querySelector<HTMLMetaElement>(

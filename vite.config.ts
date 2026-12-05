@@ -60,7 +60,10 @@ function lucideAnimatedTreeShake(): Plugin {
   };
 }
 
+const basePath = process.env.VITE_BASE_PATH ?? "/";
+
 export default defineConfig({
+  base: basePath.endsWith("/") ? basePath : `${basePath}/`,
   plugins: [lucideAnimatedTreeShake(), react()],
   resolve: {
     alias: {

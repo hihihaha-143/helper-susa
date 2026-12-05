@@ -8,10 +8,15 @@ import { MotionConfig } from "framer-motion";
 import App from "./App";
 import { ThemeProvider } from "@/components/theme-provider";
 
+const basename =
+  import.meta.env.BASE_URL === "/"
+    ? "/"
+    : import.meta.env.BASE_URL.replace(/\/$/, "");
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ThemeProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={basename}>
         <MotionConfig reducedMotion="user">
           <App />
         </MotionConfig>
