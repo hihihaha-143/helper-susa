@@ -7,6 +7,7 @@ export type CategoryIcon =
 
 export type ToolId =
   | "shadow"
+  | "gradient"
   | "contrast"
   | "palette"
   | "type-scale"
@@ -61,10 +62,7 @@ export const categories: Category[] = [
       },
       { ru: "градиент фильтр", en: "gradient filter" },
     ],
-    upcoming: [
-      { ru: "Генератор градиентов", en: "Gradient generator" },
-      { ru: "Редактор фильтров", en: "Filter editor" },
-    ],
+    upcoming: [{ ru: "Редактор фильтров", en: "Filter editor" }],
   },
   {
     id: "color",
@@ -197,6 +195,29 @@ export const tools: Tool[] = [
     ],
     path: "/tools/shadow",
     componentPath: "src/tools/shadow/ShadowGenerator.tsx",
+    status: "available",
+  },
+  {
+    id: "gradient",
+    categoryId: "effects",
+    name: { ru: "Генератор градиентов", en: "Gradient generator" },
+    description: {
+      ru: "Линейные, радиальные и конические градиенты с произвольными цветовыми точками и экспортом в CSS и Tailwind.",
+      en: "Linear, radial and conic gradients with editable color stops and CSS / Tailwind export.",
+    },
+    tags: ["Gradient", "CSS", "Tailwind", "Color"],
+    keywords: [
+      {
+        ru: "градиент gradient linear radial conic цвет переход фон",
+        en: "gradient linear radial conic color transition background",
+      },
+      {
+        ru: "css градиент генератор",
+        en: "css gradient generator",
+      },
+    ],
+    path: "/tools/gradient",
+    componentPath: "src/tools/gradient/GradientGenerator.tsx",
     status: "available",
   },
   {

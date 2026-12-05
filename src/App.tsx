@@ -4,6 +4,7 @@ import { AboutPage } from "@/pages/about-page";
 import { ContrastToolPage } from "@/pages/contrast-tool-page";
 import { CssVariablesToolPage } from "@/pages/css-variables-tool-page";
 import { EasingToolPage } from "@/pages/easing-tool-page";
+import { GradientToolPage } from "@/pages/gradient-tool-page";
 import { GridToolPage } from "@/pages/grid-tool-page";
 import { HomePage } from "@/pages/home-page";
 import { IconsToolPage } from "@/pages/icons-tool-page";
@@ -19,6 +20,7 @@ export default function App() {
       <Route element={<RootLayout />}>
         <Route index element={<HomePage />} />
         <Route path="tools/shadow" element={<ShadowToolPage />} />
+        <Route path="tools/gradient" element={<GradientToolPage />} />
         <Route path="tools/contrast" element={<ContrastToolPage />} />
         <Route path="tools/palette" element={<PaletteToolPage />} />
         <Route path="tools/type-scale" element={<TypeScaleToolPage />} />
