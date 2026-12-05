@@ -14,15 +14,26 @@ import {
 } from "@/tools/icons/icon-data";
 
 type CategoryFilter = IconCategory | "all";
+type IconScope = "curated" | "all";
+const PAGE_SIZE = 120;
 
 export function IconWorkspace() {
   const { t } = useTranslation();
   const [query, setQuery] = React.useState("");
   const [category, setCategory] = React.useState<CategoryFilter>("all");
+  const [scope, setScope] = React.useState<IconScope>("curated");
+  const [allIcons, setAllIcons] = React.useState<IconEntry[] | null>(null);
+  const [isLoadingAll, setIsLoadingAll] = React.useState(false);
+  const [visibleCount, setVisibleCount] = React.useState(PAGE_SIZE);
   const [selectedName, setSelectedName] = React.useState("Search");
   const deferredQuery = React.useDeferredValue(query);
   const previewRef = React.useRef<HTMLDivElement>(null);
   const detailRef = React.useRef<HTMLElement>(null);
+
+  const activeIcons = React.useMemo(
+    () => (scope === "all" ? (allIcons ?? []) : ICONS),
+    [allIcons, scope],
+  );
 
   const selectIcon = (name: string) => {
     setSelectedName(name);
@@ -39,10 +50,18 @@ export function IconWorkspace() {
     }
   };
 
+  React.useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [category, deferredQuery, scope]);
+
   const filtered = React.useMemo(() => {
     const needle = deferredQuery.trim().toLowerCase();
-    return ICONS.filter((entry) => {
-      if (category !== "all" && entry.category !== category) {
+    return activeIcons.filter((entry) => {
+      if (
+        scope === "curated" &&
+        category !== "all" &&
+        entry.category !== category
+      ) {
         return false;
       }
       if (!needle) {
@@ -52,14 +71,52 @@ export function IconWorkspace() {
         .toLowerCase()
         .includes(needle);
     });
-  }, [category, deferredQuery]);
+  }, [activeIcons, category, deferredQuery, scope]);
 
+  const visibleIcons = filtered.slice(0, visibleCount);
   const selected =
-    ICONS.find((entry) => entry.name === selectedName) ?? ICONS[0]!;
+    activeIcons.find((entry) => entry.name === selectedName) ??
+    activeIcons[0] ??
+    ICONS[0]!;
   const SelectedIcon = selected.icon;
   const selectedCategory =
     ICON_CATEGORIES.find((item) => item.id === selected.category) ??
     ICON_CATEGORIES[0]!;
+
+  const changeScope = async (nextScope: IconScope) => {
+    if (nextScope === scope) {
+      return;
+    }
+
+    if (nextScope === "curated") {
+      setScope("curated");
+      setCategory("all");
+      return;
+    }
+
+    if (allIcons) {
+      setScope("all");
+      setCategory("all");
+      return;
+    }
+
+    setIsLoadingAll(true);
+    try {
+      const module = await import("@/tools/icons/all-icons-data");
+      setAllIcons(module.ALL_ICONS);
+      setSelectedName((current) =>
+        module.ALL_ICONS.some((entry) => entry.name === current)
+          ? current
+          : (module.ALL_ICONS[0]?.name ?? current),
+      );
+      setCategory("all");
+      setScope("all");
+    } catch {
+      toast.error(t("icons.loadFailed"));
+    } finally {
+      setIsLoadingAll(false);
+    }
+  };
 
   const copyText = async (text: string, label: string) => {
     const copied = await copyToClipboard(text);
@@ -124,44 +181,90 @@ export function IconWorkspace() {
             </p>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              aria-pressed={category === "all"}
-              onClick={() => setCategory("all")}
-              className={cn(
-                "rounded-full border px-2.5 py-1.5 text-[10px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
-                category === "all"
-                  ? "border-fig/30 bg-fig/[0.06] font-medium text-foreground"
-                  : "border-border/80 text-muted-foreground hover:border-fig/25 hover:text-foreground",
-              )}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[8px] uppercase tracking-wider text-muted-foreground">
+              {t("icons.scope")}
+            </span>
+            <div
+              role="group"
+              aria-label={t("icons.scope")}
+              className="inline-flex h-8 items-center gap-0.5 rounded-md bg-muted/50 p-0.5"
             >
-              {t("icons.all")}
-            </button>
-            {ICON_CATEGORIES.map((item) => (
               <button
-                key={item.id}
                 type="button"
-                aria-pressed={category === item.id}
-                onClick={() => setCategory(item.id)}
+                aria-pressed={scope === "curated"}
+                onClick={() => void changeScope("curated")}
+                className={cn(
+                  "h-7 rounded px-2.5 text-[9px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  scope === "curated"
+                    ? "bg-card font-medium text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {t("icons.curated")}
+              </button>
+              <button
+                type="button"
+                aria-pressed={scope === "all"}
+                onClick={() => void changeScope("all")}
+                disabled={isLoadingAll}
+                className={cn(
+                  "h-7 rounded px-2.5 text-[9px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70",
+                  scope === "all"
+                    ? "bg-card font-medium text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {isLoadingAll ? t("common.loading") : t("icons.allIcons")}
+              </button>
+            </div>
+            {scope === "all" ? (
+              <p className="text-[9px] text-muted-foreground">
+                {t("icons.allScopeHint")}
+              </p>
+            ) : null}
+          </div>
+
+          {scope === "curated" ? (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                aria-pressed={category === "all"}
+                onClick={() => setCategory("all")}
                 className={cn(
                   "rounded-full border px-2.5 py-1.5 text-[10px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
-                  category === item.id
+                  category === "all"
                     ? "border-fig/30 bg-fig/[0.06] font-medium text-foreground"
                     : "border-border/80 text-muted-foreground hover:border-fig/25 hover:text-foreground",
                 )}
               >
-                {t(item.labelKey)}
+                {t("icons.all")}
               </button>
-            ))}
-          </div>
+              {ICON_CATEGORIES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={category === item.id}
+                  onClick={() => setCategory(item.id)}
+                  className={cn(
+                    "rounded-full border px-2.5 py-1.5 text-[10px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+                    category === item.id
+                      ? "border-fig/30 bg-fig/[0.06] font-medium text-foreground"
+                      : "border-border/80 text-muted-foreground hover:border-fig/25 hover:text-foreground",
+                  )}
+                >
+                  {t(item.labelKey)}
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
 
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="order-2 min-w-0 lg:order-1">
             {filtered.length > 0 ? (
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-                {filtered.map((entry) => {
+                {visibleIcons.map((entry) => {
                   const Icon = entry.icon;
                   const active = selected.name === entry.name;
 
@@ -218,6 +321,20 @@ export function IconWorkspace() {
                 </p>
               </div>
             )}
+
+            {visibleCount < filtered.length ? (
+              <div className="mt-4 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setVisibleCount((current) => current + PAGE_SIZE)
+                  }
+                  className="inline-flex h-9 items-center rounded-lg border border-border/80 bg-card px-4 text-[10px] font-medium transition-colors hover:border-fig/25 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                >
+                  {t("icons.showMore")}
+                </button>
+              </div>
+            ) : null}
           </div>
 
           <aside
@@ -252,7 +369,9 @@ export function IconWorkspace() {
                       {selected.name}
                     </p>
                     <p className="mt-0.5 text-[10px] text-muted-foreground">
-                      {t(selectedCategory.labelKey)}
+                      {scope === "all"
+                        ? t("icons.allIcons")
+                        : t(selectedCategory.labelKey)}
                     </p>
                   </div>
                   <span className="rounded-full border border-border/80 px-2 py-0.5 font-mono text-[8px] uppercase tracking-wider text-muted-foreground">

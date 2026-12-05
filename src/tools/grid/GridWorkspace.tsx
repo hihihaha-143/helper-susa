@@ -3,10 +3,12 @@ import { Grid3X3, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { CodePanel } from "@/components/code-panel";
 import {
+  CUSTOM_COLUMN_EXAMPLES,
   DEFAULT_GRID,
   GRID_ALIGNS,
   GRID_LIMITS,
@@ -195,11 +197,12 @@ export function GridWorkspace() {
 
                 <div className="mt-4">
                   <Label>{t("grid.mode")}</Label>
-                  <div className="mt-2 grid grid-cols-2 gap-1.5">
+                  <div className="mt-2 grid grid-cols-3 gap-1.5">
                     {(
                       [
                         ["fixed", t("grid.fixed")],
                         ["auto", t("grid.auto")],
+                        ["custom", t("grid.custom")],
                       ] as const
                     ).map(([value, label]) => (
                       <button
@@ -208,7 +211,7 @@ export function GridWorkspace() {
                         aria-pressed={settings.mode === value}
                         onClick={() => updateSettings({ mode: value })}
                         className={cn(
-                          "rounded-md border px-2 py-2 text-[10px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+                          "rounded-md border px-1.5 py-2 text-[9px] leading-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
                           settings.mode === value
                             ? "border-fig/30 bg-fig/[0.06] font-medium text-foreground"
                             : "border-border/80 text-muted-foreground hover:border-foreground/20 hover:text-foreground",
@@ -231,7 +234,7 @@ export function GridWorkspace() {
                       display={String(settings.columns)}
                       onChange={(value) => updateSettings({ columns: value })}
                     />
-                  ) : (
+                  ) : settings.mode === "auto" ? (
                     <RangeControl
                       label={t("grid.minColumn")}
                       value={settings.minColumn}
@@ -243,6 +246,62 @@ export function GridWorkspace() {
                       })}
                       onChange={(value) => updateSettings({ minColumn: value })}
                     />
+                  ) : (
+                    <div>
+                      <Label htmlFor="grid-columns-template">
+                        {t("grid.customColumns")}
+                      </Label>
+                      <Input
+                        id="grid-columns-template"
+                        value={settings.customColumns}
+                        onChange={(event) =>
+                          updateSettings({
+                            customColumns: event.target.value,
+                          })
+                        }
+                        placeholder="1fr 2fr"
+                        aria-invalid={!settings.customColumns.trim()}
+                        aria-describedby={
+                          !settings.customColumns.trim()
+                            ? "grid-columns-template-error"
+                            : "grid-columns-template-hint"
+                        }
+                        spellCheck={false}
+                        autoComplete="off"
+                        className="mt-1 h-9 font-mono text-[11px]"
+                      />
+                      <p
+                        id={
+                          !settings.customColumns.trim()
+                            ? "grid-columns-template-error"
+                            : "grid-columns-template-hint"
+                        }
+                        className={cn(
+                          "mt-1.5 text-[9.5px] leading-4",
+                          !settings.customColumns.trim()
+                            ? "text-destructive"
+                            : "text-muted-foreground",
+                        )}
+                      >
+                        {!settings.customColumns.trim()
+                          ? t("grid.customRequired")
+                          : t("grid.customHint")}
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {CUSTOM_COLUMN_EXAMPLES.map((example) => (
+                          <button
+                            key={example}
+                            type="button"
+                            onClick={() =>
+                              updateSettings({ customColumns: example })
+                            }
+                            className="rounded border border-border/70 px-1.5 py-1 font-mono text-[9px] text-muted-foreground transition-colors hover:border-fig/25 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+                          >
+                            {example}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   )}
 
                   <RangeControl
