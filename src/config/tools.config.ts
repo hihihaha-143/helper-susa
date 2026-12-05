@@ -4,7 +4,7 @@ export type LocalizedText = Record<Locale, string>;
 
 export type CategoryIcon = "effects" | "color" | "type" | "code";
 
-export type ToolId = "shadow" | "contrast";
+export type ToolId = "shadow" | "contrast" | "type-scale";
 export type CategoryId = "effects" | "color" | "type" | "code";
 
 export interface Category {
@@ -90,10 +90,7 @@ export const categories: Category[] = [
       },
       { ru: "интерлиньяж ритм", en: "line-height rhythm" },
     ],
-    upcoming: [
-      { ru: "Fluid type scale", en: "Fluid type scale" },
-      { ru: "Ритм строк", en: "Line rhythm" },
-    ],
+    upcoming: [{ ru: "Ритм строк", en: "Line rhythm" }],
   },
   {
     id: "code",
@@ -160,6 +157,29 @@ export const tools: Tool[] = [
     ],
     path: "/tools/contrast",
     componentPath: "src/tools/contrast/ContrastChecker.tsx",
+    status: "available",
+  },
+  {
+    id: "type-scale",
+    categoryId: "type",
+    name: { ru: "Типографическая шкала", en: "Type scale" },
+    description: {
+      ru: "Модульная шкала с плавными clamp()-размерами, настройкой интерлиньяжа и экспортом в CSS и Tailwind.",
+      en: "A modular type scale with fluid clamp() sizes, line-height controls and CSS / Tailwind export.",
+    },
+    tags: ["Typography", "clamp()", "CSS", "a11y"],
+    keywords: [
+      {
+        ru: "типографика шкала размер шрифта кегль интерлиньяж fluid clamp",
+        en: "typography scale font size type scale line-height fluid clamp",
+      },
+      {
+        ru: "заголовки модульная шкала читаемость",
+        en: "headings modular scale readability",
+      },
+    ],
+    path: "/tools/type-scale",
+    componentPath: "src/tools/type-scale/TypeScaleGenerator.tsx",
     status: "available",
   },
 ];

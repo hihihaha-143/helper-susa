@@ -4,3 +4,4 @@ pnpm-lock.yaml
 *.log
 screenshots
 .lighthouse
+public/sitemap.xml
