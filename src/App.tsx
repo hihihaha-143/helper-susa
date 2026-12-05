@@ -4,6 +4,7 @@ import { AboutPage } from "@/pages/about-page";
 import { ContrastToolPage } from "@/pages/contrast-tool-page";
 import { CssVariablesToolPage } from "@/pages/css-variables-tool-page";
 import { EasingToolPage } from "@/pages/easing-tool-page";
+import { FakeDataToolPage } from "@/pages/fake-data-tool-page";
 import { GradientToolPage } from "@/pages/gradient-tool-page";
 import { GridToolPage } from "@/pages/grid-tool-page";
 import { HomePage } from "@/pages/home-page";
@@ -34,6 +35,7 @@ export default function App() {
         <Route path="tools/icons" element={<IconsToolPage />} />
         <Route path="tools/css-variables" element={<CssVariablesToolPage />} />
         <Route path="tools/keycodes" element={<KeycodesToolPage />} />
+        <Route path="tools/fake-data" element={<FakeDataToolPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="suggest" element={<SuggestPage />} />
         <Route path="*" element={<NotFoundPage />} />

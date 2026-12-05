@@ -17,7 +17,8 @@ export type ToolId =
   | "easing"
   | "icons"
   | "css-variables"
-  | "keycodes";
+  | "keycodes"
+  | "fake-data";
 export type CategoryId =
   "effects" | "color" | "type" | "layout" | "motion" | "icons" | "code";
 
@@ -451,6 +452,29 @@ export const tools: Tool[] = [
     ],
     path: "/tools/keycodes",
     componentPath: "src/tools/keycodes/KeyboardInspector.tsx",
+    status: "available",
+  },
+  {
+    id: "fake-data",
+    categoryId: "code",
+    name: { ru: "Генератор данных", en: "Fake data generator" },
+    description: {
+      ru: "Реалистичные тестовые записи с выбором полей, количества и seed: JSON и CSV для разработки.",
+      en: "Realistic test records with field selection, row count and seed: JSON and CSV for development.",
+    },
+    tags: ["Fake data", "JSON", "CSV", "Testing"],
+    keywords: [
+      {
+        ru: "фейковые данные тестовые записи люди имена email json csv seed",
+        en: "fake data test records names email json csv seed",
+      },
+      {
+        ru: "генератор данных для тестов",
+        en: "test data generator",
+      },
+    ],
+    path: "/tools/fake-data",
+    componentPath: "src/tools/fake-data/FakeDataGenerator.tsx",
     status: "available",
   },
 ];
