@@ -2,10 +2,20 @@ export type Locale = "ru" | "en";
 
 export type LocalizedText = Record<Locale, string>;
 
-export type CategoryIcon = "effects" | "color" | "type" | "code";
+export type CategoryIcon =
+  "effects" | "color" | "type" | "layout" | "motion" | "icons" | "code";
 
-export type ToolId = "shadow" | "contrast" | "type-scale" | "css-variables";
-export type CategoryId = "effects" | "color" | "type" | "code";
+export type ToolId =
+  | "shadow"
+  | "contrast"
+  | "palette"
+  | "type-scale"
+  | "grid"
+  | "easing"
+  | "icons"
+  | "css-variables";
+export type CategoryId =
+  "effects" | "color" | "type" | "layout" | "motion" | "icons" | "code";
 
 export interface Category {
   id: CategoryId;
@@ -72,7 +82,9 @@ export const categories: Category[] = [
       },
       { ru: "wcag доступность", en: "wcag accessibility" },
     ],
-    upcoming: [{ ru: "Генератор палитры", en: "Palette generator" }],
+    upcoming: [
+      { ru: "Симулятор цветовой слепоты", en: "Color blindness simulator" },
+    ],
   },
   {
     id: "type",
@@ -93,8 +105,62 @@ export const categories: Category[] = [
     upcoming: [{ ru: "Ритм строк", en: "Line rhythm" }],
   },
   {
-    id: "code",
+    id: "layout",
     index: 4,
+    title: { ru: "Сетки и раскладка", en: "Layout & grids" },
+    description: {
+      ru: "Колонки, gap и адаптивные сетки без магии. Настройте раскладку и заберите готовый код.",
+      en: "Columns, gaps and responsive grids without magic. Tune a layout and take the code with you.",
+    },
+    icon: "layout",
+    keywords: [
+      {
+        ru: "сетка grid колонки раскладка layout отступы gap",
+        en: "grid columns layout gap spacing",
+      },
+      { ru: "адаптивность карточки", en: "responsive cards" },
+    ],
+    upcoming: [{ ru: "Masonry-раскладка", en: "Masonry layout" }],
+  },
+  {
+    id: "motion",
+    index: 5,
+    title: { ru: "Движение", en: "Motion" },
+    description: {
+      ru: "Кривые ускорения, длительность и живой предпросмотр — чтобы анимация ощущалась уместно.",
+      en: "Easing curves, duration and live previews — so motion feels right, not decorative.",
+    },
+    icon: "motion",
+    keywords: [
+      {
+        ru: "анимация движение easing cubic-bezier кривая transition",
+        en: "animation motion easing cubic-bezier curve transition",
+      },
+      { ru: "тайминг длительность", en: "timing duration" },
+    ],
+    upcoming: [{ ru: "Stagger-анимации", en: "Stagger animations" }],
+  },
+  {
+    id: "icons",
+    index: 6,
+    title: { ru: "Иконки и ассеты", en: "Icons & assets" },
+    description: {
+      ru: "Поиск по библиотеке иконок и быстрый экспорт в JSX или SVG — без копирования лишнего.",
+      en: "Search a curated icon library and export JSX or SVG without copying extra markup.",
+    },
+    icon: "icons",
+    keywords: [
+      {
+        ru: "иконки icons svg lucide библиотека поиск",
+        en: "icons svg lucide library search",
+      },
+      { ru: "копировать jsx", en: "copy jsx" },
+    ],
+    upcoming: [{ ru: "Другие библиотеки", en: "More libraries" }],
+  },
+  {
+    id: "code",
+    index: 7,
     title: { ru: "Код и экспорт", en: "Code & export" },
     description: {
       ru: "Готовые CSS-переменные, фрагменты конфигов и аккуратные сниппеты без лишних абстракций.",
@@ -157,6 +223,29 @@ export const tools: Tool[] = [
     status: "available",
   },
   {
+    id: "palette",
+    categoryId: "color",
+    name: { ru: "Палитра", en: "Palette helper" },
+    description: {
+      ru: "Соберите палитру из базового цвета: оттенки, аналоги, комплементарные и триады с экспортом.",
+      en: "Build a palette from a base color: shades, analogous, complementary and triadic schemes with export.",
+    },
+    tags: ["Color", "Palette", "CSS", "Tailwind"],
+    keywords: [
+      {
+        ru: "палитра цвета оттенки гармония комплементарные триада hex hsl",
+        en: "palette color shades harmony complementary triadic hex hsl",
+      },
+      {
+        ru: "генератор палитры дизайн система",
+        en: "palette generator design system",
+      },
+    ],
+    path: "/tools/palette",
+    componentPath: "src/tools/palette/PaletteGenerator.tsx",
+    status: "available",
+  },
+  {
     id: "type-scale",
     categoryId: "type",
     name: { ru: "Типографическая шкала", en: "Type scale" },
@@ -177,6 +266,75 @@ export const tools: Tool[] = [
     ],
     path: "/tools/type-scale",
     componentPath: "src/tools/type-scale/TypeScaleGenerator.tsx",
+    status: "available",
+  },
+  {
+    id: "grid",
+    categoryId: "layout",
+    name: { ru: "Генератор сеток", en: "Grid generator" },
+    description: {
+      ru: "Настраивайте колонки, gap и адаптивное поведение CSS Grid и забирайте готовый CSS или Tailwind.",
+      en: "Tune columns, gaps and responsive CSS Grid behavior, then export ready CSS or Tailwind.",
+    },
+    tags: ["CSS Grid", "Layout", "Responsive", "Tailwind"],
+    keywords: [
+      {
+        ru: "сетка grid колонки gap раскладка layout адаптив карточки",
+        en: "grid columns gap layout responsive cards",
+      },
+      {
+        ru: "css grid генератор",
+        en: "css grid generator",
+      },
+    ],
+    path: "/tools/grid",
+    componentPath: "src/tools/grid/GridGenerator.tsx",
+    status: "available",
+  },
+  {
+    id: "easing",
+    categoryId: "motion",
+    name: { ru: "Редактор анимаций", en: "Easing editor" },
+    description: {
+      ru: "Кривая cubic-bezier, длительность и живой предпросмотр — с экспортом в CSS и Tailwind.",
+      en: "A cubic-bezier curve, duration and live preview with CSS and Tailwind export.",
+    },
+    tags: ["cubic-bezier", "CSS", "Motion", "Preview"],
+    keywords: [
+      {
+        ru: "анимация easing cubic-bezier кривая transition движение тайминг",
+        en: "animation easing cubic-bezier curve transition motion timing",
+      },
+      {
+        ru: "предпросмотр анимации css",
+        en: "animation preview css",
+      },
+    ],
+    path: "/tools/easing",
+    componentPath: "src/tools/easing/EasingEditor.tsx",
+    status: "available",
+  },
+  {
+    id: "icons",
+    categoryId: "icons",
+    name: { ru: "Библиотека иконок", en: "Icon library" },
+    description: {
+      ru: "Поиск по библиотеке Lucide с быстрым копированием в JSX, SVG и импорт.",
+      en: "Search the Lucide library and copy icons as JSX, SVG or an import.",
+    },
+    tags: ["Lucide", "SVG", "JSX", "Search"],
+    keywords: [
+      {
+        ru: "иконки icons svg lucide библиотека поиск копировать jsx",
+        en: "icons svg lucide library search copy jsx",
+      },
+      {
+        ru: "иконки для интерфейса",
+        en: "interface icons",
+      },
+    ],
+    path: "/tools/icons",
+    componentPath: "src/tools/icons/IconLibrary.tsx",
     status: "available",
   },
   {

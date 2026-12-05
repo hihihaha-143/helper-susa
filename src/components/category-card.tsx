@@ -1,7 +1,10 @@
 import {
   ArrowUpRight,
   Braces,
+  LayoutGrid,
+  Orbit,
   Palette,
+  Shapes,
   Sparkles,
   Type,
   type LucideIcon,
@@ -20,6 +23,9 @@ const categoryIcons: Record<CategoryIcon, LucideIcon> = {
   effects: Sparkles,
   color: Palette,
   type: Type,
+  layout: LayoutGrid,
+  motion: Orbit,
+  icons: Shapes,
   code: Braces,
 };
 

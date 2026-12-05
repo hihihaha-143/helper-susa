@@ -239,6 +239,26 @@
   .text-pretty {
     text-wrap: pretty;
   }
+
+  @keyframes susa-easing-track {
+    from {
+      left: 6%;
+    }
+    to {
+      left: calc(94% - 3rem);
+    }
+  }
+
+  @keyframes susa-easing-wave {
+    from {
+      opacity: 0.55;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(-0.18em);
+    }
+  }
 }
 
 @layer utilities {
