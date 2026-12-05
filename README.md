@@ -84,23 +84,35 @@ export const tools: Tool[] = [
 - `public/_redirects` — fallback `/* /index.html 200`;
 - форма `suggest` — Netlify Forms, скрытая статическая декларация добавлена в `index.html`.
 
+### Готовность
+
+- Node.js зафиксирован на **22** в `.nvmrc` и `netlify.toml`.
+- Сборка статическая: `pnpm build` → `dist/`, без API и переменных окружения.
+- `dist/`, `node_modules/` и локальные `screenshots/` не попадают в git.
+- SPA-редирект, security-заголовки, `robots.txt` и `sitemap.xml` лежат в репозитории.
+- `suggest` использует Netlify Forms; после первого деплоя проверьте заявки в панели Netlify и настройте уведомления.
+
+Перед публичным запуском замените домен-пример `https://susa-tools.netlify.app` в `index.html`, `public/sitemap.xml`, `public/robots.txt` и `usePageMeta`, если сайт будет на другом домене.
+
 **Вариант 1. Git-деплой**
 
 1. Запушьте репозиторий на GitHub.
 2. В Netlify: **Add new site → Import an existing project**.
 3. Выберите репозиторий. Build command: `pnpm build`, publish directory: `dist`.
-4. После первого деплоя включите формы в **Site configuration → Forms**.
+4. После деплоя проверьте форму `suggest` в **Site configuration → Forms** и настройте уведомления о заявках.
 
 **Вариант 2. Netlify CLI**
 
 ```bash
+npx netlify-cli login
+npx netlify-cli link
 pnpm build
-npx netlify deploy --prod --dir=dist
+npx netlify-cli deploy --prod --dir=dist
 ```
 
 SPA-роутинг работает благодаря `_redirects` и `netlify.toml`.
 
-В локальной разработке отправка формы имитируется, чтобы можно было пройти весь сценарий без бэкенда. Реальная доставка в Netlify Forms включается в production-сборке после включения формы в панели Netlify.
+В локальной разработке отправка формы имитируется, чтобы можно было пройти весь сценарий без бэкенда. На Netlify форма `suggest` принимается через Netlify Forms после деплоя — отдельный бэкенд не нужен. Локальный `pnpm preview` не заменяет проверку формы на живом сайте.
 
 ## Структура проекта
 
@@ -132,6 +144,7 @@ src/
 public/
   _redirects
   favicon.svg
+  og-image.png
   robots.txt
   sitemap.xml
 ```
@@ -163,7 +176,7 @@ pnpm dlx shadcn@4.24.1 add button input textarea label slider switch dialog sonn
 Проект проверен в production-сборке:
 
 - `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm build` — без ошибок.
-- Lighthouse (mobile, Chrome, production preview): **Performance 100 / Accessibility 100 / Best Practices 100 / SEO 100** на главной странице и страницах инструментов.
+- Lighthouse (mobile, Chrome, production preview): **Performance 99–100 / Accessibility 100 / Best Practices 100 / SEO 100** на главной странице и страницах инструментов.
 - `axe-core` (WCAG 2.2 AA, light/dark): 0 нарушений на главной, страницах инструментов, `/about`, `/suggest` и 404.
 - E2E-сценарии в браузере: поиск с клавиатуры, смена темы и языка с сохранением, добавление/удаление слоёв, пресеты, слайдеры без потери позиции скролла, HEX-валидация, copy/share, восстановление состояния из ссылки, подбор контрастных оттенков, шкала 50–900, мобильная палитра в двух темах, типографическая шкала, редактирование токенов, CSS Grid с кастомным шаблоном, кривая cubic-bezier, вся библиотека Lucide, градиенты и их цветовые точки, CSS-треугольники, инспектор клавиатуры, генерация тестовых записей и seed, HTML-символы и сущности, экспорт CSS/SCSS/JSS/Tailwind/JSON/CSV, мобильное меню, валидация и отправка формы.
 
