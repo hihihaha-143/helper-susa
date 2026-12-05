@@ -11,6 +11,7 @@ export type ToolId =
   | "triangle"
   | "contrast"
   | "palette"
+  | "shades"
   | "type-scale"
   | "grid"
   | "easing"
@@ -289,6 +290,29 @@ export const tools: Tool[] = [
     ],
     path: "/tools/palette",
     componentPath: "src/tools/palette/PaletteGenerator.tsx",
+    status: "available",
+  },
+  {
+    id: "shades",
+    categoryId: "color",
+    name: { ru: "Генератор оттенков", en: "Shade scale" },
+    description: {
+      ru: "Шкала 50–900 из базового цвета: десять оттенков, контраст и экспорт в CSS, Tailwind и JSON.",
+      en: "A 50–900 shade scale from a base color: ten shades, contrast and CSS, Tailwind and JSON export.",
+    },
+    tags: ["Color", "Shades", "CSS", "Tailwind"],
+    keywords: [
+      {
+        ru: "оттенки цвета шкала 50 900 палитра тона hex",
+        en: "color shades scale 50 900 palette tints",
+      },
+      {
+        ru: "генератор оттенков",
+        en: "shade generator",
+      },
+    ],
+    path: "/tools/shades",
+    componentPath: "src/tools/shades/ShadeGenerator.tsx",
     status: "available",
   },
   {

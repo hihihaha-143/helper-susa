@@ -11,6 +11,7 @@ import { IconsToolPage } from "@/pages/icons-tool-page";
 import { KeycodesToolPage } from "@/pages/keycodes-tool-page";
 import { NotFoundPage } from "@/pages/not-found-page";
 import { PaletteToolPage } from "@/pages/palette-tool-page";
+import { ShadesToolPage } from "@/pages/shades-tool-page";
 import { ShadowToolPage } from "@/pages/shadow-tool-page";
 import { SuggestPage } from "@/pages/suggest-page";
 import { TriangleToolPage } from "@/pages/triangle-tool-page";
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="tools/triangle" element={<TriangleToolPage />} />
         <Route path="tools/contrast" element={<ContrastToolPage />} />
         <Route path="tools/palette" element={<PaletteToolPage />} />
+        <Route path="tools/shades" element={<ShadesToolPage />} />
         <Route path="tools/type-scale" element={<TypeScaleToolPage />} />
         <Route path="tools/grid" element={<GridToolPage />} />
         <Route path="tools/easing" element={<EasingToolPage />} />
