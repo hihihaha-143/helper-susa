@@ -8,6 +8,7 @@ export type CategoryIcon =
 export type ToolId =
   | "shadow"
   | "gradient"
+  | "triangle"
   | "contrast"
   | "palette"
   | "type-scale"
@@ -219,6 +220,29 @@ export const tools: Tool[] = [
     ],
     path: "/tools/gradient",
     componentPath: "src/tools/gradient/GradientGenerator.tsx",
+    status: "available",
+  },
+  {
+    id: "triangle",
+    categoryId: "effects",
+    name: { ru: "Генератор треугольников", en: "Triangle generator" },
+    description: {
+      ru: "CSS-треугольники через border: направление, размер, цвет и поворот с экспортом в CSS, SCSS и JSS.",
+      en: "CSS border triangles with direction, size, color and rotation, exported to CSS, SCSS and JSS.",
+    },
+    tags: ["CSS", "border", "triangle", "SCSS"],
+    keywords: [
+      {
+        ru: "треугольник triangle css border стрелка уголок tooltip",
+        en: "triangle css border arrow corner tooltip",
+      },
+      {
+        ru: "генератор треугольника css",
+        en: "css triangle generator",
+      },
+    ],
+    path: "/tools/triangle",
+    componentPath: "src/tools/triangle/TriangleGenerator.tsx",
     status: "available",
   },
   {

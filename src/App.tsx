@@ -13,6 +13,7 @@ import { NotFoundPage } from "@/pages/not-found-page";
 import { PaletteToolPage } from "@/pages/palette-tool-page";
 import { ShadowToolPage } from "@/pages/shadow-tool-page";
 import { SuggestPage } from "@/pages/suggest-page";
+import { TriangleToolPage } from "@/pages/triangle-tool-page";
 import { TypeScaleToolPage } from "@/pages/type-scale-tool-page";
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="tools/shadow" element={<ShadowToolPage />} />
         <Route path="tools/gradient" element={<GradientToolPage />} />
+        <Route path="tools/triangle" element={<TriangleToolPage />} />
         <Route path="tools/contrast" element={<ContrastToolPage />} />
         <Route path="tools/palette" element={<PaletteToolPage />} />
         <Route path="tools/type-scale" element={<TypeScaleToolPage />} />
