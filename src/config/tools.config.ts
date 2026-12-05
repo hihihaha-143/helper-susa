@@ -19,7 +19,8 @@ export type ToolId =
   | "icons"
   | "css-variables"
   | "keycodes"
-  | "fake-data";
+  | "fake-data"
+  | "html-symbols";
 export type CategoryId =
   "effects" | "color" | "type" | "layout" | "motion" | "icons" | "code";
 
@@ -499,6 +500,29 @@ export const tools: Tool[] = [
     ],
     path: "/tools/fake-data",
     componentPath: "src/tools/fake-data/FakeDataGenerator.tsx",
+    status: "available",
+  },
+  {
+    id: "html-symbols",
+    categoryId: "code",
+    name: { ru: "HTML-символы", en: "HTML symbols" },
+    description: {
+      ru: "Поиск символов и HTML-сущностей с копированием в HTML, CSS и JavaScript.",
+      en: "Search symbols and HTML entities and copy them as HTML, CSS or JavaScript.",
+    },
+    tags: ["HTML", "Entities", "Unicode", "Symbols"],
+    keywords: [
+      {
+        ru: "html символы сущности entities стрелки математика валюта юникод",
+        en: "html symbols entities arrows math currency unicode",
+      },
+      {
+        ru: "таблица символов html",
+        en: "html symbol table",
+      },
+    ],
+    path: "/tools/html-symbols",
+    componentPath: "src/tools/html-symbols/HtmlSymbols.tsx",
     status: "available",
   },
 ];

@@ -8,6 +8,7 @@ import { FakeDataToolPage } from "@/pages/fake-data-tool-page";
 import { GradientToolPage } from "@/pages/gradient-tool-page";
 import { GridToolPage } from "@/pages/grid-tool-page";
 import { HomePage } from "@/pages/home-page";
+import { HtmlSymbolsToolPage } from "@/pages/html-symbols-tool-page";
 import { IconsToolPage } from "@/pages/icons-tool-page";
 import { KeycodesToolPage } from "@/pages/keycodes-tool-page";
 import { MobilePaletteToolPage } from "@/pages/mobile-palette-tool-page";
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="tools/css-variables" element={<CssVariablesToolPage />} />
         <Route path="tools/keycodes" element={<KeycodesToolPage />} />
         <Route path="tools/fake-data" element={<FakeDataToolPage />} />
+        <Route path="tools/html-symbols" element={<HtmlSymbolsToolPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="suggest" element={<SuggestPage />} />
         <Route path="*" element={<NotFoundPage />} />
