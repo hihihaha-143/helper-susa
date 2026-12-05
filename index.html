@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta
+      name="description"
+      content="susa~ — небольшая коллекция точных инструментов для фронтенд-разработчиков. Генератор теней, пресеты, экспорт CSS и Tailwind."
+    />
+    <meta name="theme-color" content="#f7f3ed" />
+    <meta name="application-name" content="susa~" />
+    <link rel="canonical" href="https://susa-tools.netlify.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="susa~" />
+    <meta property="og:url" content="https://susa-tools.netlify.app/" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta
+      property="og:title"
+      content="susa~ — инструменты для аккуратного фронтенда"
+    />
+    <meta
+      property="og:description"
+      content="Собственные интерактивные помощники для фронтенда. Начните с генератора теней."
+    />
+    <meta
+      property="og:image"
+      content="https://susa-tools.netlify.app/og-image.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="susa~ — точные инструменты для аккуратного фронтенда"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="susa~ — инструменты для аккуратного фронтенда"
+    />
+    <meta
+      name="twitter:description"
+      content="Собственные интерактивные помощники для фронтенда. Начните с генератора теней."
+    />
+    <meta
+      name="twitter:image"
+      content="https://susa-tools.netlify.app/og-image.png"
+    />
+    <title>susa~ — инструменты для аккуратного фронтенда</title>
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem("susa-theme");
+          const prefersDark = window.matchMedia(
+            "(prefers-color-scheme: dark)",
+          ).matches;
+          const theme =
+            stored === "light" || stored === "dark"
+              ? stored
+              : prefersDark
+                ? "dark"
+                : "light";
+          document.documentElement.classList.toggle("dark", theme === "dark");
+          document.documentElement.style.colorScheme = theme;
+        } catch {
+          /* Theme preference is optional. */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Netlify needs a static form declaration to discover the SPA form. -->
+    <form
+      name="suggest"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      hidden
+    >
+      <input type="hidden" name="form-name" value="suggest" />
+      <input type="text" name="bot-field" />
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <input type="text" name="title" />
+      <select name="kind">
+        <option value="tool">New tool</option>
+        <option value="improvement">Improvement</option>
+        <option value="other">Other</option>
+      </select>
+      <textarea name="details"></textarea>
+    </form>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
