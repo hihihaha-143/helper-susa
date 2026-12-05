@@ -1,0 +1,161 @@
+export type Locale = "ru" | "en";
+
+export type LocalizedText = Record<Locale, string>;
+
+export type CategoryIcon = "effects" | "color" | "type" | "code";
+
+export type ToolId = "shadow";
+export type CategoryId = "effects" | "color" | "type" | "code";
+
+export interface Category {
+  id: CategoryId;
+  /** Rendered in this exact order — never sorted at runtime. */
+  index: number;
+  title: LocalizedText;
+  description: LocalizedText;
+  icon: CategoryIcon;
+  keywords: LocalizedText[];
+  upcoming: LocalizedText[];
+}
+
+export interface Tool {
+  id: ToolId;
+  categoryId: CategoryId;
+  name: LocalizedText;
+  description: LocalizedText;
+  tags: string[];
+  keywords: LocalizedText[];
+  path: string;
+  componentPath: string;
+  status: "available";
+}
+
+/**
+ * Categories are declared in presentation order on purpose. There is no
+ * "popular" or "recent" sorting anywhere in the app.
+ */
+export const categories: Category[] = [
+  {
+    id: "effects",
+    index: 1,
+    title: { ru: "Эффекты и глубина", en: "Effects & depth" },
+    description: {
+      ru: "Тени, градиенты и фильтры, которые делают интерфейс осязаемым — без визуального шума.",
+      en: "Shadows, gradients and filters that make an interface feel tangible — without visual noise.",
+    },
+    icon: "effects",
+    keywords: [
+      {
+        ru: "тень тени теней эффект глубина",
+        en: "shadow shadows effect depth",
+      },
+      { ru: "градиент фильтр", en: "gradient filter" },
+    ],
+    upcoming: [
+      { ru: "Генератор градиентов", en: "Gradient generator" },
+      { ru: "Редактор фильтров", en: "Filter editor" },
+    ],
+  },
+  {
+    id: "color",
+    index: 2,
+    title: { ru: "Цвет и контраст", en: "Color & contrast" },
+    description: {
+      ru: "Палитры, прозрачность и проверка контраста по WCAG — чтобы решения были не только красивыми.",
+      en: "Palettes, alpha and WCAG contrast checks — so decisions are not only beautiful.",
+    },
+    icon: "color",
+    keywords: [
+      {
+        ru: "цвет палитра контраст прозрачность",
+        en: "color palette contrast alpha",
+      },
+      { ru: "wcag доступность", en: "wcag accessibility" },
+    ],
+    upcoming: [
+      { ru: "Проверка контраста", en: "Contrast checker" },
+      { ru: "Генератор палитры", en: "Palette generator" },
+    ],
+  },
+  {
+    id: "type",
+    index: 3,
+    title: { ru: "Типографика", en: "Typography" },
+    description: {
+      ru: "Ритм, масштаб и межстрочные интервалы. Инструменты для текста, который хочется читать.",
+      en: "Rhythm, scale and line heights. Tools for text that people want to read.",
+    },
+    icon: "type",
+    keywords: [
+      {
+        ru: "шрифт текст типографика масштаб",
+        en: "font text typography scale",
+      },
+      { ru: "интерлиньяж ритм", en: "line-height rhythm" },
+    ],
+    upcoming: [
+      { ru: "Fluid type scale", en: "Fluid type scale" },
+      { ru: "Ритм строк", en: "Line rhythm" },
+    ],
+  },
+  {
+    id: "code",
+    index: 4,
+    title: { ru: "Код и экспорт", en: "Code & export" },
+    description: {
+      ru: "Готовые CSS-переменные, фрагменты конфигов и аккуратные сниппеты без лишних абстракций.",
+      en: "Ready-to-use CSS variables, config fragments and tidy snippets without needless abstraction.",
+    },
+    icon: "code",
+    keywords: [
+      {
+        ru: "код экспорт css переменные конфиг",
+        en: "code export css variables config",
+      },
+      { ru: "tailwind сниппет", en: "tailwind snippet" },
+    ],
+    upcoming: [
+      { ru: "CSS-переменные", en: "CSS variables" },
+      { ru: "Конфиг Tailwind", en: "Tailwind config" },
+    ],
+  },
+];
+
+export const tools: Tool[] = [
+  {
+    id: "shadow",
+    categoryId: "effects",
+    name: { ru: "Генератор теней", en: "Shadow generator" },
+    description: {
+      ru: "Многослойные box-shadow с живым превью, пресетами и экспортом в CSS, Tailwind и переменные.",
+      en: "Multi-layer box-shadows with a live preview, presets and export to CSS, Tailwind and variables.",
+    },
+    tags: ["CSS", "box-shadow", "Tailwind", "a11y"],
+    keywords: [
+      {
+        ru: "тень тени теней box-shadow тени пресет elevation focus ring",
+        en: "shadow shadows box-shadow elevation focus ring preset",
+      },
+      { ru: "глубина объём подсветка", en: "depth glow inset" },
+    ],
+    path: "/tools/shadow",
+    componentPath: "src/tools/shadow/ShadowGenerator.tsx",
+    status: "available",
+  },
+];
+
+export function getCategory(id: string): Category | undefined {
+  return categories.find((category) => category.id === id);
+}
+
+export function getTool(id: string): Tool | undefined {
+  return tools.find((tool) => tool.id === id);
+}
+
+export function getCategoryTools(categoryId: CategoryId): Tool[] {
+  return tools.filter((tool) => tool.categoryId === categoryId);
+}
+
+export function localize(text: LocalizedText, language: string): string {
+  return language.startsWith("ru") ? text.ru : text.en;
+}
