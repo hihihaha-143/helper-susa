@@ -6,7 +6,7 @@ import { ChevronRight, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
-import { getCategory, getTool, localize } from "@/config/tools.config";
+import { getTool, localize } from "@/config/tools.config";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import {
   ShadowPreview,
@@ -81,7 +81,6 @@ export function ShadowGenerator() {
   const { t, i18n } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const tool = getTool("shadow");
-  const category = tool ? getCategory(tool.categoryId) : undefined;
   const [layers, setLayers] = React.useState<ShadowLayer[]>(
     () => parseLayers(searchParams.get("s")) ?? createDefaultLayers(),
   );
@@ -196,7 +195,7 @@ export function ShadowGenerator() {
     }
   };
 
-  if (!tool || !category || !activeLayer) {
+  if (!tool || !activeLayer) {
     return null;
   }
 
@@ -213,17 +212,6 @@ export function ShadowGenerator() {
                   className="rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   {t("common.home")}
-                </Link>
-              </li>
-              <li aria-hidden="true">
-                <ChevronRight className="size-3" />
-              </li>
-              <li>
-                <Link
-                  to={`/category/${category.id}`}
-                  className="rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                >
-                  {localize(category.title, i18n.language)}
                 </Link>
               </li>
               <li aria-hidden="true">

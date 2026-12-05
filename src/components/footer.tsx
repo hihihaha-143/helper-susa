@@ -57,7 +57,7 @@ export function Footer() {
               {categories.slice(0, 3).map((category) => (
                 <li key={category.id}>
                   <Link
-                    to={`/category/${category.id}`}
+                    to={`/#category-${category.id}`}
                     className="link-underline text-[13px] text-muted-foreground transition-colors hover:text-foreground"
                   >
                     {localize(category.title, i18n.language)}

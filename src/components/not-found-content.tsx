@@ -57,7 +57,7 @@ export function NotFoundContent() {
               {categories.map((category) => (
                 <li key={category.id}>
                   <Link
-                    to={`/category/${category.id}`}
+                    to={`/#category-${category.id}`}
                     className="group flex items-center justify-between py-3 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <span className="flex items-center gap-3">

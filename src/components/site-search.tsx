@@ -192,7 +192,7 @@ export function SiteSearch() {
   const selectResult = (result: SearchResult) => {
     navigate(
       result.kind === "category"
-        ? `/category/${result.category.id}`
+        ? `/#category-${result.category.id}`
         : result.tool.path,
     );
     closeAndReset();

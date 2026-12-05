@@ -17,7 +17,7 @@ import { useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
-import { getCategory, getTool, localize } from "@/config/tools.config";
+import { getTool, localize } from "@/config/tools.config";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -425,7 +425,6 @@ export function ContrastChecker() {
   const { t, i18n } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const tool = getTool("contrast");
-  const category = tool ? getCategory(tool.categoryId) : undefined;
   const [foreground, setForeground] = React.useState(() =>
     readHexParam(searchParams.get("fg"), DEFAULT_FOREGROUND),
   );
@@ -519,7 +518,7 @@ export function ContrastChecker() {
     toast.success(t("contrast.resetDone"));
   };
 
-  if (!tool || !category) {
+  if (!tool) {
     return null;
   }
 
@@ -541,17 +540,6 @@ export function ContrastChecker() {
                   className="rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   {t("common.home")}
-                </Link>
-              </li>
-              <li aria-hidden="true">
-                <ChevronRight className="size-3" />
-              </li>
-              <li>
-                <Link
-                  to={`/category/${category.id}`}
-                  className="rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                >
-                  {localize(category.title, i18n.language)}
                 </Link>
               </li>
               <li aria-hidden="true">

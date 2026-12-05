@@ -95,7 +95,7 @@ export function MobileMenu() {
             {categories.map((category) => (
               <Link
                 key={category.id}
-                to={`/category/${category.id}`}
+                to={`/#category-${category.id}`}
                 onClick={() => setOpen(false)}
                 className="flex items-center justify-between rounded-lg px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
               >
