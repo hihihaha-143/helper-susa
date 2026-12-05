@@ -14,7 +14,8 @@ export type ToolId =
   | "grid"
   | "easing"
   | "icons"
-  | "css-variables";
+  | "css-variables"
+  | "keycodes";
 export type CategoryId =
   "effects" | "color" | "type" | "layout" | "motion" | "icons" | "code";
 
@@ -379,6 +380,29 @@ export const tools: Tool[] = [
     ],
     path: "/tools/css-variables",
     componentPath: "src/tools/css-variables/CssVariablesGenerator.tsx",
+    status: "available",
+  },
+  {
+    id: "keycodes",
+    categoryId: "code",
+    name: { ru: "Инспектор клавиатуры", en: "Keyboard inspector" },
+    description: {
+      ru: "Показывает key, code, keyCode и модификаторы нажатой клавиши и генерирует готовый обработчик.",
+      en: "Shows key, code, keyCode and modifiers for a pressed key and generates a ready event handler.",
+    },
+    tags: ["Keyboard", "Events", "JavaScript", "a11y"],
+    keywords: [
+      {
+        ru: "клавиатура keycode key code events событие клавиши горячие клавиши",
+        en: "keyboard keycode key code events keydown hotkeys shortcuts",
+      },
+      {
+        ru: "инспектор клавиш javascript",
+        en: "key inspector javascript",
+      },
+    ],
+    path: "/tools/keycodes",
+    componentPath: "src/tools/keycodes/KeyboardInspector.tsx",
     status: "available",
   },
 ];

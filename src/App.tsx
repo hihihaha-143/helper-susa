@@ -8,6 +8,7 @@ import { GradientToolPage } from "@/pages/gradient-tool-page";
 import { GridToolPage } from "@/pages/grid-tool-page";
 import { HomePage } from "@/pages/home-page";
 import { IconsToolPage } from "@/pages/icons-tool-page";
+import { KeycodesToolPage } from "@/pages/keycodes-tool-page";
 import { NotFoundPage } from "@/pages/not-found-page";
 import { PaletteToolPage } from "@/pages/palette-tool-page";
 import { ShadowToolPage } from "@/pages/shadow-tool-page";
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="tools/easing" element={<EasingToolPage />} />
         <Route path="tools/icons" element={<IconsToolPage />} />
         <Route path="tools/css-variables" element={<CssVariablesToolPage />} />
+        <Route path="tools/keycodes" element={<KeycodesToolPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="suggest" element={<SuggestPage />} />
         <Route path="*" element={<NotFoundPage />} />
