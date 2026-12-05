@@ -309,7 +309,9 @@ export function ShadowControls({
                 key={layer.id}
                 type="button"
                 aria-pressed={active}
-                aria-label={`${t("shadow.layer", { index: String(index + 1).padStart(2, "0") })} ${String(index + 1).padStart(2, "0")}`}
+                aria-label={t("shadow.layer", {
+                  index: String(index + 1).padStart(2, "0"),
+                })}
                 onClick={() => onSelectLayer(layer.id)}
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-md border px-2 py-1.5 font-mono text-[10px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
