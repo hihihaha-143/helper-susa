@@ -16,15 +16,19 @@ import {
   RADIAL_SHAPES,
   clampGradient,
   createDefaultGradient,
+  createMeshBlob,
   createStop,
   generateGradientCss,
+  generateGradientInline,
   generateGradientTailwind,
+  gradientBackgroundColor,
   gradientValue,
   parseGradient,
   serializeGradient,
   type GradientSettings,
   type GradientStop,
   type GradientType,
+  type MeshBlob,
   type RadialShape,
 } from "@/tools/gradient/gradient-data";
 
@@ -32,6 +36,7 @@ const TYPE_KEYS: Record<GradientType, string> = {
   linear: "gradient.linear",
   radial: "gradient.radial",
   conic: "gradient.conic",
+  mesh: "gradient.mesh",
 };
 
 const SHAPE_KEYS: Record<RadialShape, string> = {
@@ -134,6 +139,120 @@ function StopRow({ stop, index, canRemove, onChange, onRemove }: StopRowProps) {
   );
 }
 
+interface ColorEditorProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}
+
+function ColorEditor({ label, value, onChange }: ColorEditorProps) {
+  const [draft, setDraft] = React.useState(value);
+
+  React.useEffect(() => {
+    setDraft(value);
+  }, [value]);
+
+  const commit = (next: string) => {
+    setDraft(next);
+    const normalized = normalizeHex(next);
+    if (normalized) {
+      onChange(normalized);
+    }
+  };
+
+  return (
+    <div className="flex items-center gap-2">
+      <label
+        className="relative size-7 shrink-0 cursor-pointer overflow-hidden rounded-md border border-border/80 shadow-sm focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-card"
+        style={{ backgroundColor: value }}
+      >
+        <input
+          type="color"
+          value={normalizeHex(value) ?? "#000000"}
+          onChange={(event) => onChange(event.target.value.toUpperCase())}
+          aria-label={label}
+          className="absolute inset-0 size-full cursor-pointer opacity-0"
+        />
+      </label>
+      <Input
+        value={draft}
+        onChange={(event) => commit(event.target.value)}
+        onBlur={() => {
+          const normalized = normalizeHex(draft);
+          setDraft(normalized ?? value);
+        }}
+        aria-label={label}
+        spellCheck={false}
+        autoComplete="off"
+        className="h-8 min-w-0 flex-1 font-mono text-[11px] uppercase"
+      />
+    </div>
+  );
+}
+
+interface MiniRangeProps {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+}
+
+function MiniRange({ label, value, onChange }: MiniRangeProps) {
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="font-mono text-[8px] uppercase tracking-wider text-muted-foreground">
+          {label}
+        </span>
+        <span className="font-mono text-[9px] tabular-nums text-foreground">
+          {Math.round(value)}%
+        </span>
+      </div>
+      <Slider
+        value={[value]}
+        min={0}
+        max={100}
+        step={1}
+        onValueChange={(values) => onChange(values[0] ?? value)}
+        thumbLabel={label}
+        aria-label={label}
+        className="py-1.5"
+      />
+    </div>
+  );
+}
+
+interface MeshBlobRowProps {
+  blob: MeshBlob;
+  index: number;
+  onChange: (id: string, patch: Partial<MeshBlob>) => void;
+}
+
+function MeshBlobRow({ blob, index, onChange }: MeshBlobRowProps) {
+  const { t } = useTranslation();
+
+  return (
+    <div className="rounded-lg border border-border/75 bg-background/40 p-2.5">
+      <ColorEditor
+        label={t("gradient.blobColor", { index: index + 1 })}
+        value={blob.color}
+        onChange={(color) => onChange(blob.id, { color })}
+      />
+      <div className="mt-2 grid grid-cols-2 gap-x-3">
+        <MiniRange
+          label={`${t("gradient.blobX")} ${index + 1}`}
+          value={blob.x}
+          onChange={(x) => onChange(blob.id, { x })}
+        />
+        <MiniRange
+          label={`${t("gradient.blobY")} ${index + 1}`}
+          value={blob.y}
+          onChange={(y) => onChange(blob.id, { y })}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function GradientWorkspace() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -166,6 +285,17 @@ export function GradientWorkspace() {
         ...current,
         stops: current.stops.map((stop) =>
           stop.id === id ? { ...stop, ...patch } : stop,
+        ),
+      }),
+    );
+  };
+
+  const updateMeshBlob = (id: string, patch: Partial<MeshBlob>) => {
+    setSettings((current) =>
+      clampGradient({
+        ...current,
+        meshBlobs: current.meshBlobs.map((blob) =>
+          blob.id === id ? { ...blob, ...patch } : blob,
         ),
       }),
     );
@@ -210,10 +340,17 @@ export function GradientWorkspace() {
   };
 
   const applyPreset = (preset: GradientSettings) => {
-    setSettings({
-      ...preset,
-      stops: preset.stops.map((stop) => createStop(stop.color, stop.position)),
-    });
+    setSettings(
+      clampGradient({
+        ...preset,
+        stops: preset.stops.map((stop) =>
+          createStop(stop.color, stop.position),
+        ),
+        meshBlobs: preset.meshBlobs.map((blob) =>
+          createMeshBlob(blob.color, blob.x, blob.y),
+        ),
+      }),
+    );
   };
 
   const reset = () => {
@@ -225,8 +362,9 @@ export function GradientWorkspace() {
   const sortedStops = [...settings.stops].sort(
     (first, second) => first.position - second.position,
   );
-  const showAngle = settings.type !== "radial";
-  const showPosition = settings.type !== "linear";
+  const isMesh = settings.type === "mesh";
+  const showAngle = settings.type === "linear" || settings.type === "conic";
+  const showPosition = settings.type === "radial" || settings.type === "conic";
 
   return (
     <>
@@ -249,9 +387,13 @@ export function GradientWorkspace() {
                 </div>
                 <span className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
                   {t(`gradient.${settings.type}`)} ·{" "}
-                  {t("gradient.stopsCount", {
-                    count: settings.stops.length,
-                  })}
+                  {isMesh
+                    ? t("gradient.blobsCount", {
+                        count: settings.meshBlobs.length,
+                      })
+                    : t("gradient.stopsCount", {
+                        count: settings.stops.length,
+                      })}
                 </span>
               </figcaption>
 
@@ -259,34 +401,67 @@ export function GradientWorkspace() {
                 role="img"
                 aria-label={t("gradient.previewAria")}
                 className="relative min-h-[430px] overflow-hidden"
-                style={{ backgroundImage: value }}
+                style={{
+                  backgroundImage: value,
+                  backgroundColor: gradientBackgroundColor(settings),
+                }}
               >
                 <div className="absolute bottom-4 left-4 rounded-lg bg-[#211820]/90 px-3 py-2 text-[#F4EDE7] shadow-lg">
                   <p className="font-mono text-[9px] uppercase tracking-wider">
                     {t(`gradient.${settings.type}`)}
                   </p>
                   <p className="mt-1 font-mono text-[10px] opacity-80">
-                    {settings.type === "radial"
-                      ? `${settings.shape} · ${Math.round(settings.posX)}% ${Math.round(settings.posY)}%`
-                      : `${Math.round(settings.angle)}deg`}
+                    {isMesh
+                      ? `${t("gradient.blobsCount", {
+                          count: settings.meshBlobs.length,
+                        })} · ${Math.round(settings.meshSize)}%`
+                      : settings.type === "radial"
+                        ? `${settings.shape} · ${Math.round(settings.posX)}% ${Math.round(settings.posY)}%`
+                        : `${Math.round(settings.angle)}deg`}
                   </p>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 border-t border-border/70 px-4 py-3">
-                {sortedStops.map((stop) => (
-                  <span
-                    key={stop.id}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/60 px-2 py-1 font-mono text-[9px] text-muted-foreground"
-                  >
+                {isMesh ? (
+                  <>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/60 px-2 py-1 font-mono text-[9px] text-muted-foreground">
+                      <span
+                        className="size-2.5 rounded-full border border-black/10"
+                        style={{ backgroundColor: settings.meshBase }}
+                        aria-hidden="true"
+                      />
+                      base
+                    </span>
+                    {settings.meshBlobs.map((blob, index) => (
+                      <span
+                        key={blob.id}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/60 px-2 py-1 font-mono text-[9px] text-muted-foreground"
+                      >
+                        <span
+                          className="size-2.5 rounded-full border border-black/10"
+                          style={{ backgroundColor: blob.color }}
+                          aria-hidden="true"
+                        />
+                        {index + 1}
+                      </span>
+                    ))}
+                  </>
+                ) : (
+                  sortedStops.map((stop) => (
                     <span
-                      className="size-2.5 rounded-full border border-black/10"
-                      style={{ backgroundColor: stop.color }}
-                      aria-hidden="true"
-                    />
-                    {Math.round(stop.position)}%
-                  </span>
-                ))}
+                      key={stop.id}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/60 px-2 py-1 font-mono text-[9px] text-muted-foreground"
+                    >
+                      <span
+                        className="size-2.5 rounded-full border border-black/10"
+                        style={{ backgroundColor: stop.color }}
+                        aria-hidden="true"
+                      />
+                      {Math.round(stop.position)}%
+                    </span>
+                  ))
+                )}
               </div>
             </figure>
           </div>
@@ -310,7 +485,7 @@ export function GradientWorkspace() {
 
                 <div className="mt-4">
                   <Label>{t("gradient.type")}</Label>
-                  <div className="mt-2 grid grid-cols-3 gap-1.5">
+                  <div className="mt-2 grid grid-cols-2 gap-1.5">
                     {GRADIENT_TYPES.map((type) => (
                       <button
                         key={type}
@@ -354,84 +529,92 @@ export function GradientWorkspace() {
                   </div>
                 ) : null}
 
-                <div className="mt-4 grid grid-cols-2 gap-x-4">
-                  {showAngle ? (
-                    <div className="col-span-2">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-[11px] font-medium text-muted-foreground">
-                          {t("gradient.angle")}
-                        </span>
-                        <span className="font-mono text-[10px] tabular-nums text-foreground">
-                          {t("gradient.degrees", {
-                            value: Math.round(settings.angle),
-                          })}
-                        </span>
+                {showAngle || showPosition ? (
+                  <div className="mt-4 grid grid-cols-2 gap-x-4">
+                    {showAngle ? (
+                      <div className="col-span-2">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-[11px] font-medium text-muted-foreground">
+                            {t("gradient.angle")}
+                          </span>
+                          <span className="font-mono text-[10px] tabular-nums text-foreground">
+                            {t("gradient.degrees", {
+                              value: Math.round(settings.angle),
+                            })}
+                          </span>
+                        </div>
+                        <Slider
+                          value={[settings.angle]}
+                          min={GRADIENT_LIMITS.angle[0]}
+                          max={GRADIENT_LIMITS.angle[1]}
+                          step={1}
+                          onValueChange={(values) =>
+                            updateSettings({
+                              angle: values[0] ?? settings.angle,
+                            })
+                          }
+                          thumbLabel={t("gradient.angle")}
+                          aria-label={t("gradient.angle")}
+                        />
                       </div>
-                      <Slider
-                        value={[settings.angle]}
-                        min={GRADIENT_LIMITS.angle[0]}
-                        max={GRADIENT_LIMITS.angle[1]}
-                        step={1}
-                        onValueChange={(values) =>
-                          updateSettings({ angle: values[0] ?? settings.angle })
-                        }
-                        thumbLabel={t("gradient.angle")}
-                        aria-label={t("gradient.angle")}
-                      />
-                    </div>
-                  ) : null}
+                    ) : null}
 
-                  {showPosition ? (
-                    <>
-                      <div>
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="text-[11px] font-medium text-muted-foreground">
-                            {t("gradient.positionX")}
-                          </span>
-                          <span className="font-mono text-[10px] tabular-nums text-foreground">
-                            {t("gradient.percent", {
-                              value: Math.round(settings.posX),
-                            })}
-                          </span>
+                    {showPosition ? (
+                      <>
+                        <div>
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="text-[11px] font-medium text-muted-foreground">
+                              {t("gradient.positionX")}
+                            </span>
+                            <span className="font-mono text-[10px] tabular-nums text-foreground">
+                              {t("gradient.percent", {
+                                value: Math.round(settings.posX),
+                              })}
+                            </span>
+                          </div>
+                          <Slider
+                            value={[settings.posX]}
+                            min={0}
+                            max={100}
+                            step={1}
+                            onValueChange={(values) =>
+                              updateSettings({
+                                posX: values[0] ?? settings.posX,
+                              })
+                            }
+                            thumbLabel={t("gradient.positionX")}
+                            aria-label={t("gradient.positionX")}
+                          />
                         </div>
-                        <Slider
-                          value={[settings.posX]}
-                          min={0}
-                          max={100}
-                          step={1}
-                          onValueChange={(values) =>
-                            updateSettings({ posX: values[0] ?? settings.posX })
-                          }
-                          thumbLabel={t("gradient.positionX")}
-                          aria-label={t("gradient.positionX")}
-                        />
-                      </div>
-                      <div>
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="text-[11px] font-medium text-muted-foreground">
-                            {t("gradient.positionY")}
-                          </span>
-                          <span className="font-mono text-[10px] tabular-nums text-foreground">
-                            {t("gradient.percent", {
-                              value: Math.round(settings.posY),
-                            })}
-                          </span>
+                        <div>
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="text-[11px] font-medium text-muted-foreground">
+                              {t("gradient.positionY")}
+                            </span>
+                            <span className="font-mono text-[10px] tabular-nums text-foreground">
+                              {t("gradient.percent", {
+                                value: Math.round(settings.posY),
+                              })}
+                            </span>
+                          </div>
+                          <Slider
+                            value={[settings.posY]}
+                            min={0}
+                            max={100}
+                            step={1}
+                            onValueChange={(values) =>
+                              updateSettings({
+                                posY: values[0] ?? settings.posY,
+                              })
+                            }
+                            thumbLabel={t("gradient.positionY")}
+                            aria-label={t("gradient.positionY")}
+                          />
                         </div>
-                        <Slider
-                          value={[settings.posY]}
-                          min={0}
-                          max={100}
-                          step={1}
-                          onValueChange={(values) =>
-                            updateSettings({ posY: values[0] ?? settings.posY })
-                          }
-                          thumbLabel={t("gradient.positionY")}
-                          aria-label={t("gradient.positionY")}
-                        />
-                      </div>
-                    </>
-                  ) : null}
-                </div>
+                      </>
+                    ) : null}
+                  </div>
+                ) : null}
 
                 <div className="mt-5">
                   <Label>{t("gradient.presets")}</Label>
@@ -450,68 +633,156 @@ export function GradientWorkspace() {
                 </div>
               </section>
 
-              <section className="border-b border-border/70 p-4 sm:p-5">
-                <div className="flex items-center justify-between gap-2">
+              {isMesh ? (
+                <section className="border-b border-border/70 p-4 sm:p-5">
                   <div className="flex items-baseline gap-2">
                     <h2 className="text-[13px] font-medium tracking-tight">
-                      {t("gradient.stops")}
+                      {t("gradient.blobs")}
                     </h2>
                     <span className="font-mono text-[9px] text-muted-foreground">
-                      {t("gradient.stopsCount", {
-                        count: settings.stops.length,
+                      {t("gradient.blobsCount", {
+                        count: settings.meshBlobs.length,
                       })}
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={addStop}
-                    disabled={settings.stops.length >= GRADIENT_LIMITS.stops[1]}
-                    title={t("gradient.maxStops")}
-                    className="inline-flex items-center gap-1 rounded-md border border-border/80 px-2 py-1 text-[9px] text-muted-foreground transition-colors hover:border-fig/25 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <Plus className="size-3" aria-hidden="true" />
-                    {t("gradient.addStop")}
-                  </button>
-                </div>
 
-                <div className="mt-3 space-y-2">
-                  {settings.stops.map((stop, index) => (
-                    <StopRow
-                      key={stop.id}
-                      stop={stop}
-                      index={index}
-                      canRemove={
-                        settings.stops.length > GRADIENT_LIMITS.stops[0]
+                  <div className="mt-3 space-y-3">
+                    <div>
+                      <Label>{t("gradient.meshBase")}</Label>
+                      <div className="mt-1.5">
+                        <ColorEditor
+                          label={t("gradient.meshBase")}
+                          value={settings.meshBase}
+                          onChange={(meshBase) => updateSettings({ meshBase })}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="text-[11px] font-medium text-muted-foreground">
+                          {t("gradient.meshSize")}
+                        </span>
+                        <span className="font-mono text-[10px] tabular-nums text-foreground">
+                          {t("gradient.percent", {
+                            value: Math.round(settings.meshSize),
+                          })}
+                        </span>
+                      </div>
+                      <Slider
+                        value={[settings.meshSize]}
+                        min={GRADIENT_LIMITS.meshSize[0]}
+                        max={GRADIENT_LIMITS.meshSize[1]}
+                        step={1}
+                        onValueChange={(values) =>
+                          updateSettings({
+                            meshSize: values[0] ?? settings.meshSize,
+                          })
+                        }
+                        thumbLabel={t("gradient.meshSize")}
+                        aria-label={t("gradient.meshSize")}
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      {settings.meshBlobs.map((blob, index) => (
+                        <MeshBlobRow
+                          key={blob.id}
+                          blob={blob}
+                          index={index}
+                          onChange={updateMeshBlob}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  <p className="mt-3 font-mono text-[8px] uppercase tracking-wider text-muted-foreground">
+                    {t("gradient.urlSynced")}
+                  </p>
+                </section>
+              ) : (
+                <section className="border-b border-border/70 p-4 sm:p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-baseline gap-2">
+                      <h2 className="text-[13px] font-medium tracking-tight">
+                        {t("gradient.stops")}
+                      </h2>
+                      <span className="font-mono text-[9px] text-muted-foreground">
+                        {t("gradient.stopsCount", {
+                          count: settings.stops.length,
+                        })}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={addStop}
+                      disabled={
+                        settings.stops.length >= GRADIENT_LIMITS.stops[1]
                       }
-                      onChange={updateStop}
-                      onRemove={removeStop}
-                    />
-                  ))}
-                </div>
-                <p className="mt-3 font-mono text-[8px] uppercase tracking-wider text-muted-foreground">
-                  {t("gradient.urlSynced")}
-                </p>
-              </section>
+                      title={t("gradient.maxStops")}
+                      className="inline-flex items-center gap-1 rounded-md border border-border/80 px-2 py-1 text-[9px] text-muted-foreground transition-colors hover:border-fig/25 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Plus className="size-3" aria-hidden="true" />
+                      {t("gradient.addStop")}
+                    </button>
+                  </div>
+
+                  <div className="mt-3 space-y-2">
+                    {settings.stops.map((stop, index) => (
+                      <StopRow
+                        key={stop.id}
+                        stop={stop}
+                        index={index}
+                        canRemove={
+                          settings.stops.length > GRADIENT_LIMITS.stops[0]
+                        }
+                        onChange={updateStop}
+                        onRemove={removeStop}
+                      />
+                    ))}
+                  </div>
+                  <p className="mt-3 font-mono text-[8px] uppercase tracking-wider text-muted-foreground">
+                    {t("gradient.urlSynced")}
+                  </p>
+                </section>
+              )}
             </div>
           </aside>
 
           <div className="min-w-0 lg:col-start-1 lg:row-start-2">
             <CodePanel
               title={t("gradient.codeTitle")}
-              formats={[
-                {
-                  id: "css",
-                  label: t("gradient.css"),
-                  code: generateGradientCss(settings),
-                  note: "background-image",
-                },
-                {
-                  id: "tailwind",
-                  label: t("gradient.tailwind"),
-                  code: generateGradientTailwind(settings),
-                  note: "bg-[…]",
-                },
-              ]}
+              formats={
+                isMesh
+                  ? [
+                      {
+                        id: "css",
+                        label: t("gradient.css"),
+                        code: generateGradientCss(settings),
+                        note: "background",
+                      },
+                      {
+                        id: "inline",
+                        label: t("gradient.inline"),
+                        code: generateGradientInline(settings),
+                        note: "style",
+                      },
+                    ]
+                  : [
+                      {
+                        id: "css",
+                        label: t("gradient.css"),
+                        code: generateGradientCss(settings),
+                        note: "background-image",
+                      },
+                      {
+                        id: "tailwind",
+                        label: t("gradient.tailwind"),
+                        code: generateGradientTailwind(settings),
+                        note: "bg-[…]",
+                      },
+                    ]
+              }
             />
           </div>
         </div>

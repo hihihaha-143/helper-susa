@@ -205,14 +205,14 @@ export const tools: Tool[] = [
     categoryId: "effects",
     name: { ru: "Генератор градиентов", en: "Gradient generator" },
     description: {
-      ru: "Линейные, радиальные и конические градиенты с произвольными цветовыми точками и экспортом в CSS и Tailwind.",
-      en: "Linear, radial and conic gradients with editable color stops and CSS / Tailwind export.",
+      ru: "Линейные, радиальные, конические и mesh-градиенты с настройкой цветов и экспортом в CSS и Tailwind.",
+      en: "Linear, radial, conic and mesh gradients with color controls and CSS / Tailwind export.",
     },
-    tags: ["Gradient", "CSS", "Tailwind", "Color"],
+    tags: ["Gradient", "Mesh", "CSS", "Tailwind"],
     keywords: [
       {
-        ru: "градиент gradient linear radial conic цвет переход фон",
-        en: "gradient linear radial conic color transition background",
+        ru: "градиент gradient linear radial conic mesh сетка цвет переход фон",
+        en: "gradient linear radial conic mesh color transition background",
       },
       {
         ru: "css градиент генератор",

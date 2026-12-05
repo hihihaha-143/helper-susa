@@ -1,12 +1,19 @@
 import { normalizeHex } from "@/lib/color";
 
-export type GradientType = "linear" | "radial" | "conic";
+export type GradientType = "linear" | "radial" | "conic" | "mesh";
 export type RadialShape = "circle" | "ellipse";
 
 export interface GradientStop {
   id: string;
   color: string;
   position: number;
+}
+
+export interface MeshBlob {
+  id: string;
+  color: string;
+  x: number;
+  y: number;
 }
 
 export interface GradientSettings {
@@ -16,22 +23,37 @@ export interface GradientSettings {
   posX: number;
   posY: number;
   stops: GradientStop[];
+  meshBase: string;
+  meshSize: number;
+  meshBlobs: MeshBlob[];
 }
 
 export const GRADIENT_LIMITS = {
   angle: [0, 360] as const,
   position: [0, 100] as const,
   stops: [2, 6] as const,
+  meshSize: [25, 95] as const,
 };
 
-export const GRADIENT_TYPES: GradientType[] = ["linear", "radial", "conic"];
+export const GRADIENT_TYPES: GradientType[] = [
+  "linear",
+  "radial",
+  "conic",
+  "mesh",
+];
 export const RADIAL_SHAPES: RadialShape[] = ["circle", "ellipse"];
 
 let stopSequence = 0;
+let blobSequence = 0;
 
 function nextStopId(): string {
   stopSequence += 1;
   return `stop-${stopSequence}`;
+}
+
+function nextBlobId(): string {
+  blobSequence += 1;
+  return `blob-${blobSequence}`;
 }
 
 export function createStop(color: string, position: number): GradientStop {
@@ -39,6 +61,15 @@ export function createStop(color: string, position: number): GradientStop {
     id: nextStopId(),
     color: normalizeHex(color) ?? "#3B1F3A",
     position,
+  };
+}
+
+export function createMeshBlob(color: string, x: number, y: number): MeshBlob {
+  return {
+    id: nextBlobId(),
+    color: normalizeHex(color) ?? "#C89DBA",
+    x,
+    y,
   };
 }
 
@@ -54,6 +85,13 @@ export function createDefaultGradient(): GradientSettings {
       createStop("#C89DBA", 54),
       createStop("#F1E8DE", 100),
     ],
+    meshBase: "#F1E8DE",
+    meshSize: 62,
+    meshBlobs: [
+      createMeshBlob("#3B1F3A", 18, 25),
+      createMeshBlob("#C89DBA", 80, 30),
+      createMeshBlob("#6DD5FA", 52, 85),
+    ],
   };
 }
 
@@ -65,47 +103,65 @@ export interface GradientPreset {
   settings: GradientSettings;
 }
 
-function preset(
+function createPreset(
   id: string,
   labelKey: string,
   type: GradientType,
   angle: number,
   stops: Array<[string, number]>,
-  shape: RadialShape = "circle",
-  posX = 50,
-  posY = 50,
+  options?: {
+    shape?: RadialShape;
+    posX?: number;
+    posY?: number;
+    meshBase?: string;
+    meshSize?: number;
+    meshBlobs?: Array<[string, number, number]>;
+  },
 ): GradientPreset {
+  const base = createDefaultGradient();
+
   return {
     id,
     labelKey,
     settings: {
+      ...base,
       type,
       angle,
-      shape,
-      posX,
-      posY,
+      shape: options?.shape ?? base.shape,
+      posX: options?.posX ?? base.posX,
+      posY: options?.posY ?? base.posY,
       stops: stops.map(([color, position]) => createStop(color, position)),
+      meshBase: options?.meshBase ?? base.meshBase,
+      meshSize: options?.meshSize ?? base.meshSize,
+      meshBlobs: (options?.meshBlobs ?? []).map(([color, x, y]) =>
+        createMeshBlob(color, x, y),
+      ),
     },
   };
 }
 
 export const GRADIENT_PRESETS: GradientPreset[] = [
-  preset("fig", "gradient.presetFig", "linear", 135, [
+  createPreset("fig", "gradient.presetFig", "linear", 135, [
     ["#3B1F3A", 0],
     ["#C89DBA", 54],
     ["#F1E8DE", 100],
   ]),
-  preset("sunset", "gradient.presetSunset", "linear", 105, [
+  createPreset("sunset", "gradient.presetSunset", "linear", 105, [
     ["#FF7A59", 0],
     ["#FFD166", 48],
     ["#6A4C93", 100],
   ]),
-  preset("ocean", "gradient.presetOcean", "linear", 160, [
+  createPreset("ocean", "gradient.presetOcean", "linear", 160, [
     ["#0F2027", 0],
     ["#2C5364", 55],
     ["#6DD5FA", 100],
   ]),
-  preset(
+  createPreset("candy", "gradient.presetCandy", "linear", 120, [
+    ["#FF9A9E", 0],
+    ["#FAD0C4", 52],
+    ["#FBC2EB", 100],
+  ]),
+  createPreset(
     "aurora",
     "gradient.presetAurora",
     "radial",
@@ -115,14 +171,50 @@ export const GRADIENT_PRESETS: GradientPreset[] = [
       ["#92FE9D", 52],
       ["#6A11CB", 100],
     ],
-    "circle",
-    32,
-    28,
+    { shape: "circle", posX: 32, posY: 28 },
   ),
-  preset("mono", "gradient.presetMono", "linear", 90, [
+  createPreset("mono", "gradient.presetMono", "linear", 90, [
     ["#F4EDE7", 0],
     ["#3B1F3A", 100],
   ]),
+  createPreset(
+    "mesh-fig",
+    "gradient.presetMeshFig",
+    "mesh",
+    0,
+    [
+      ["#3B1F3A", 0],
+      ["#C89DBA", 100],
+    ],
+    {
+      meshBase: "#F1E8DE",
+      meshSize: 66,
+      meshBlobs: [
+        ["#3B1F3A", 18, 22],
+        ["#C89DBA", 82, 30],
+        ["#6DD5FA", 50, 86],
+      ],
+    },
+  ),
+  createPreset(
+    "mesh-aurora",
+    "gradient.presetMeshAurora",
+    "mesh",
+    0,
+    [
+      ["#6DD5FA", 0],
+      ["#6A11CB", 100],
+    ],
+    {
+      meshBase: "#0F172A",
+      meshSize: 70,
+      meshBlobs: [
+        ["#6DD5FA", 24, 22],
+        ["#92FE9D", 78, 34],
+        ["#6A11CB", 52, 86],
+      ],
+    },
+  ),
 ];
 
 function clampNumber(value: number, min: number, max: number): number {
@@ -153,6 +245,23 @@ export function clampGradient(settings: GradientSettings): GradientSettings {
     stops.push(createStop("#3B1F3A", stops.length === 0 ? 0 : 100));
   }
 
+  const meshBlobs = settings.meshBlobs.slice(0, 3).map((blob) => ({
+    id: blob.id,
+    color: normalizeHex(blob.color) ?? "#C89DBA",
+    x: clampNumber(blob.x, 0, 100),
+    y: clampNumber(blob.y, 0, 100),
+  }));
+
+  while (meshBlobs.length < 3) {
+    const fallback =
+      DEFAULT_GRADIENT.meshBlobs[meshBlobs.length] ??
+      DEFAULT_GRADIENT.meshBlobs[0]!;
+    meshBlobs.push({
+      ...fallback,
+      id: nextBlobId(),
+    });
+  }
+
   return {
     type,
     angle: clampNumber(
@@ -164,10 +273,26 @@ export function clampGradient(settings: GradientSettings): GradientSettings {
     posX: clampNumber(settings.posX, 0, 100),
     posY: clampNumber(settings.posY, 0, 100),
     stops,
+    meshBase: normalizeHex(settings.meshBase) ?? "#F1E8DE",
+    meshSize: clampNumber(
+      settings.meshSize,
+      GRADIENT_LIMITS.meshSize[0],
+      GRADIENT_LIMITS.meshSize[1],
+    ),
+    meshBlobs,
   };
 }
 
 export function gradientValue(settings: GradientSettings): string {
+  if (settings.type === "mesh") {
+    return settings.meshBlobs
+      .map(
+        (blob) =>
+          `radial-gradient(circle at ${Number(blob.x.toFixed(0))}% ${Number(blob.y.toFixed(0))}%, ${blob.color} 0%, transparent ${Number(settings.meshSize.toFixed(0))}%)`,
+      )
+      .join(", ");
+  }
+
   const stops = [...settings.stops]
     .sort((first, second) => first.position - second.position)
     .map((stop) => `${stop.color} ${Number(stop.position.toFixed(1))}%`)
@@ -184,13 +309,39 @@ export function gradientValue(settings: GradientSettings): string {
   return `linear-gradient(${Number(settings.angle.toFixed(0))}deg, ${stops})`;
 }
 
+export function gradientBackgroundColor(
+  settings: GradientSettings,
+): string | undefined {
+  return settings.type === "mesh" ? settings.meshBase : undefined;
+}
+
 export function generateGradientCss(settings: GradientSettings): string {
+  if (settings.type === "mesh") {
+    const layers = settings.meshBlobs
+      .map(
+        (blob) =>
+          `    radial-gradient(circle at ${Number(blob.x.toFixed(0))}% ${Number(blob.y.toFixed(0))}%, ${blob.color} 0%, transparent ${Number(settings.meshSize.toFixed(0))}%)`,
+      )
+      .join(",\n");
+
+    return `/* Generated with susa~ */\n.gradient {\n  background-color: ${settings.meshBase};\n  background-image:\n${layers};\n}`;
+  }
+
   return `/* Generated with susa~ */\n.gradient {\n  background-image: ${gradientValue(settings)};\n}`;
 }
 
 export function generateGradientTailwind(settings: GradientSettings): string {
   const arbitraryValue = gradientValue(settings).replace(/\s+/g, "_");
   return `<div class="bg-[${arbitraryValue}]">\n  <!-- gradient surface -->\n</div>`;
+}
+
+export function generateGradientInline(settings: GradientSettings): string {
+  const background =
+    settings.type === "mesh"
+      ? `background-color: ${settings.meshBase}; background-image: ${gradientValue(settings)};`
+      : `background-image: ${gradientValue(settings)};`;
+
+  return `<div style="${background}">\n  <!-- gradient surface -->\n</div>`;
 }
 
 export function serializeGradient(settings: GradientSettings): string {
@@ -209,6 +360,21 @@ export function serializeGradient(settings: GradientSettings): string {
       )
       .join("|"),
   );
+
+  if (settings.type === "mesh") {
+    params.set("meshbase", settings.meshBase);
+    params.set("meshsize", String(Math.round(settings.meshSize)));
+    params.set(
+      "blobs",
+      settings.meshBlobs
+        .map(
+          (blob) =>
+            `${blob.color.replace("#", "")}@${Math.round(blob.x)}@${Math.round(blob.y)}`,
+        )
+        .join("|"),
+    );
+  }
+
   return params.toString();
 }
 
@@ -256,6 +422,27 @@ export function parseGradient(params: URLSearchParams): GradientSettings {
     }
   }
 
+  let meshBlobs = DEFAULT_GRADIENT.meshBlobs.map((blob) => ({
+    ...blob,
+    id: nextBlobId(),
+  }));
+  const blobsParam = params.get("blobs");
+  if (blobsParam) {
+    const parsed: MeshBlob[] = [];
+    for (const chunk of blobsParam.split("|").slice(0, 3)) {
+      const [colorRaw, xRaw, yRaw] = chunk.split("@");
+      const color = normalizeHex(colorRaw ?? "");
+      const x = Number(xRaw);
+      const y = Number(yRaw);
+      if (color && Number.isFinite(x) && Number.isFinite(y)) {
+        parsed.push(createMeshBlob(color, x, y));
+      }
+    }
+    if (parsed.length === 3) {
+      meshBlobs = parsed;
+    }
+  }
+
   return clampGradient({
     type,
     angle: readNumber(params, "angle", DEFAULT_GRADIENT.angle),
@@ -263,5 +450,9 @@ export function parseGradient(params: URLSearchParams): GradientSettings {
     posX: readNumber(params, "x", DEFAULT_GRADIENT.posX),
     posY: readNumber(params, "y", DEFAULT_GRADIENT.posY),
     stops,
+    meshBase:
+      normalizeHex(params.get("meshbase") ?? "") ?? DEFAULT_GRADIENT.meshBase,
+    meshSize: readNumber(params, "meshsize", DEFAULT_GRADIENT.meshSize),
+    meshBlobs,
   });
 }
