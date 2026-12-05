@@ -4,7 +4,7 @@ export type LocalizedText = Record<Locale, string>;
 
 export type CategoryIcon = "effects" | "color" | "type" | "code";
 
-export type ToolId = "shadow" | "contrast" | "type-scale";
+export type ToolId = "shadow" | "contrast" | "type-scale" | "css-variables";
 export type CategoryId = "effects" | "color" | "type" | "code";
 
 export interface Category {
@@ -108,10 +108,7 @@ export const categories: Category[] = [
       },
       { ru: "tailwind сниппет", en: "tailwind snippet" },
     ],
-    upcoming: [
-      { ru: "CSS-переменные", en: "CSS variables" },
-      { ru: "Конфиг Tailwind", en: "Tailwind config" },
-    ],
+    upcoming: [{ ru: "Конфиг Tailwind", en: "Tailwind config" }],
   },
 ];
 
@@ -180,6 +177,29 @@ export const tools: Tool[] = [
     ],
     path: "/tools/type-scale",
     componentPath: "src/tools/type-scale/TypeScaleGenerator.tsx",
+    status: "available",
+  },
+  {
+    id: "css-variables",
+    categoryId: "code",
+    name: { ru: "Генератор CSS-переменных", en: "CSS variable generator" },
+    description: {
+      ru: "Живой редактор дизайн-токенов: цвета, отступы и радиусы с экспортом в CSS, Tailwind и JSON.",
+      en: "A live design token editor for colors, spacing and radii with CSS, Tailwind and JSON export.",
+    },
+    tags: ["Design tokens", "CSS", "Tailwind", "JSON"],
+    keywords: [
+      {
+        ru: "css переменные токены дизайн система цвет отступ радиус tailwind json",
+        en: "css variables design tokens system color spacing radius tailwind json",
+      },
+      {
+        ru: "генератор конфиг тема экспорт",
+        en: "generator config theme export",
+      },
+    ],
+    path: "/tools/css-variables",
+    componentPath: "src/tools/css-variables/CssVariablesGenerator.tsx",
     status: "available",
   },
 ];
