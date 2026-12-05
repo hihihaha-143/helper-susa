@@ -10,6 +10,7 @@ import { GridToolPage } from "@/pages/grid-tool-page";
 import { HomePage } from "@/pages/home-page";
 import { IconsToolPage } from "@/pages/icons-tool-page";
 import { KeycodesToolPage } from "@/pages/keycodes-tool-page";
+import { MobilePaletteToolPage } from "@/pages/mobile-palette-tool-page";
 import { NotFoundPage } from "@/pages/not-found-page";
 import { PaletteToolPage } from "@/pages/palette-tool-page";
 import { ShadesToolPage } from "@/pages/shades-tool-page";
@@ -29,6 +30,10 @@ export default function App() {
         <Route path="tools/contrast" element={<ContrastToolPage />} />
         <Route path="tools/palette" element={<PaletteToolPage />} />
         <Route path="tools/shades" element={<ShadesToolPage />} />
+        <Route
+          path="tools/mobile-palette"
+          element={<MobilePaletteToolPage />}
+        />
         <Route path="tools/type-scale" element={<TypeScaleToolPage />} />
         <Route path="tools/grid" element={<GridToolPage />} />
         <Route path="tools/easing" element={<EasingToolPage />} />

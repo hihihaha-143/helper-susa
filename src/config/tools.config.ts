@@ -12,6 +12,7 @@ export type ToolId =
   | "contrast"
   | "palette"
   | "shades"
+  | "mobile-palette"
   | "type-scale"
   | "grid"
   | "easing"
@@ -314,6 +315,29 @@ export const tools: Tool[] = [
     ],
     path: "/tools/shades",
     componentPath: "src/tools/shades/ShadeGenerator.tsx",
+    status: "available",
+  },
+  {
+    id: "mobile-palette",
+    categoryId: "color",
+    name: { ru: "Мобильная палитра", en: "Mobile palette" },
+    description: {
+      ru: "Соберите палитру мобильного приложения и посмотрите её на живом экране в светлой и тёмной теме.",
+      en: "Build a mobile app palette and see it on a live screen in light and dark themes.",
+    },
+    tags: ["Mobile", "Palette", "UI", "Dark mode"],
+    keywords: [
+      {
+        ru: "мобильная палитра приложение ui цвета тема светлая тёмная экран",
+        en: "mobile palette app ui colors theme light dark screen",
+      },
+      {
+        ru: "палитра для мобильного приложения",
+        en: "mobile app color palette",
+      },
+    ],
+    path: "/tools/mobile-palette",
+    componentPath: "src/tools/mobile-palette/MobilePaletteGenerator.tsx",
     status: "available",
   },
   {
